@@ -9,34 +9,36 @@
 *{box-sizing:border-box;margin:0}
 body{font-family:"Varela Round",sans-serif;background:#f4f7ff;color:#0b2a6b;padding:24px}
 h1{font-family:"Secular One",sans-serif;font-size:36px;margin-bottom:6px}
-.note{margin-bottom:24px;font-size:17px}
-h2{font-family:"Secular One",sans-serif;margin:20px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.card{background:#fff;border-radius:20px;padding:18px;text-align:center;border:5px solid #0b2a6b;break-inside:avoid}
+.note{margin-bottom:12px;font-size:17px;max-width:700px}
+h2{font-family:"Secular One",sans-serif;margin:24px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.card{background:#fff;border-radius:20px;padding:16px;text-align:center;border:5px solid #0b2a6b;break-inside:avoid}
 .card.sev{border-color:#ffc83d;border-style:dashed}
-.card svg{width:100%;max-width:200px;height:auto}
-.card b{display:block;font-family:"Secular One",sans-serif;font-size:24px;margin-top:8px}
-@media print{body{background:#fff}.note{display:none}}
+.card .qr svg{width:100%;max-width:190px;height:auto}
+.card b{display:block;font-family:"Secular One",sans-serif;font-size:24px;margin-top:6px}
+.card small{display:block;font-size:15px}
+.line{border-bottom:2px dotted #0b2a6b;height:30px;margin:4px 12px 0}
+.pb{break-before:page}
+@media print{body{background:#fff;padding:0}.note{display:none}}
 </style>
 </head>
 <body>
 <h1>שלטים וסביבונים</h1>
-<p class="note">לבדיקה: פתחו את הדף הזה במחשב, ואת המשחק בטלפון. כוונו את הטלפון לקודים שעל המסך.</p>
-<h2>שלטי חדרים (מדביקים בכניסה לכל חדר)</h2>
+<p class="note">מדפיסים את הדף. שלט חדר מדביקים בכניסה לחדר (וכותבים עליו את שם החדר כמו במסך המנהלת). כל סביבון מחביאים בחדר שכתוב עליו. אפשר גם לבדוק בלי להדפיס: מכוונים את הטלפון לקודים שעל מסך המחשב.</p>
+<h2>שלטי חדרים</h2>
 <div class="grid" id="rooms"></div>
-<h2>כרטיסי סביבון (מחביאים)</h2>
+<h2 class="pb">כרטיסי סביבון (להחביא)</h2>
 <div class="grid" id="sevs"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="shared.js"></script>
 <script>
 {
-  const rooms = [["salon","הסלון"],["kitchen","המטבח"],["kids","חדר הילדים"]];
-  const sevs = [["s1","סביבון כחול"],["s2","סביבון אדום"]];
-  const card = (data, label, cls) => {
-    const q = qrcode(0, "M"); q.addData(data); q.make();
-    return `<div class="card ${cls}">${q.createSvgTag({cellSize: 6, margin: 2, scalable: true})}<b>${label}</b></div>`;
-  };
-  document.getElementById("rooms").innerHTML = rooms.map(([id, n]) => card("HANUKA:ROOM:" + id, "🏠 " + n, "")).join("");
-  document.getElementById("sevs").innerHTML = sevs.map(([id, n]) => card("HANUKA:SEVIVON:" + id, n, "sev")).join("");
+  const G = window.GAME;
+  const qr = data => { const q = qrcode(0, "M"); q.addData(data); q.make(); return q.createSvgTag({cellSize: 6, margin: 2, scalable: true}); };
+  document.getElementById("rooms").innerHTML = G.ROOMS.map((r, i) =>
+    `<div class="card"><div class="qr">${qr("HANUKA:ROOM:" + r)}</div><b>🏠 חדר ${i + 1}</b><div class="line"></div></div>`).join("");
+  document.getElementById("sevs").innerHTML = Object.entries(G.SEVIVONS).map(([s, r]) =>
+    `<div class="card sev"><div class="qr">${qr("HANUKA:SEVIVON:" + s)}</div><b>סביבון ${s.slice(1)}</b><small>להחביא בחדר ${G.ROOMS.indexOf(r) + 1}</small></div>`).join("");
 }
 </script>
 </body>

@@ -1,0 +1,8 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    "game": { ".write": "auth != null" },
+    "sevivons": { ".write": "auth != null" },
+    "players": { ".write": "auth != null" }
+  }
+}

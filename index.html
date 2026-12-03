@@ -5,166 +5,363 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b2a6b">
 <title>ציד הסביבונים</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b2a6b;--blue:#1e6bff;--gold:#ffc83d;--red:#ff3b3b;--white:#fff}
+:root{--navy:#0b2a6b;--blue:#1e6bff;--gold:#ffc83d;--red:#ff3b3b;--green:#2ecc71}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html,body{height:100%;background:var(--navy);color:var(--white);font-family:"Varela Round",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
-button{font:inherit;border:0;cursor:pointer}
-
-/* מסך פתיחה */
-#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#1d4fb8 0,var(--navy) 70%)}
-#start h1{font-family:"Secular One",sans-serif;font-size:clamp(40px,12vw,64px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #b07800}
-#start p{font-size:20px;max-width:320px;line-height:1.4}
-.big{background:var(--gold);color:var(--navy);font-size:28px;padding:20px 44px;border-radius:999px;box-shadow:0 6px 0 #b07800;font-family:"Secular One",sans-serif}
+html,body{height:100%;background:var(--navy);color:#fff;font-family:"Varela Round",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;border:0}
+button{cursor:pointer}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);overflow-y:auto}
+h1{font-family:"Secular One",sans-serif;font-size:clamp(38px,11vw,60px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #b07800}
+h2{font-family:"Secular One",sans-serif;font-size:34px;color:var(--gold)}
+p{font-size:20px;line-height:1.4;max-width:340px}
+.big{background:var(--gold);color:var(--navy);font-size:26px;padding:18px 40px;border-radius:999px;box-shadow:0 6px 0 #b07800;font-family:"Secular One",sans-serif}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #b07800}
+.big:disabled{opacity:.45}
+.logo{width:110px;height:126px}
 .spin{animation:spin 2.4s linear infinite;transform-origin:50% 60%}
 @keyframes spin{to{transform:rotate(360deg)}}
+#nameIn{width:min(320px,100%);font-size:24px;padding:14px 18px;border-radius:18px;text-align:center;color:var(--navy)}
+.avatars{display:grid;grid-template-columns:repeat(4,64px);gap:10px;justify-content:center}
+.av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);font-size:38px;line-height:64px;padding:0}
+.av.on{background:var(--gold);box-shadow:0 0 0 4px #fff}
+.msg{color:#ffd0d0;font-size:17px}
 
-/* מסך משחק */
-#game{position:fixed;inset:0}
+/* משחק */
+#game{position:fixed;inset:0;background:#000}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #glow{position:absolute;inset:0;pointer-events:none;border:14px solid var(--gold);box-shadow:inset 0 0 80px 20px var(--gold);transition:border-color .4s,box-shadow .4s}
 #glow.hot{border-color:var(--red);box-shadow:inset 0 0 110px 40px var(--red);animation:pulse .9s ease-in-out infinite}
 #glow.cold{border-color:var(--blue);box-shadow:inset 0 0 110px 40px var(--blue)}
 @keyframes pulse{50%{box-shadow:inset 0 0 60px 10px var(--red)}}
-#bubble{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.95);color:var(--navy);border-radius:28px;padding:18px 20px;text-align:center;font-size:26px;font-family:"Secular One",sans-serif;line-height:1.2;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#bar{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:linear-gradient(rgba(11,42,107,.95),rgba(11,42,107,.7))}
+#me{display:flex;align-items:center;gap:6px;font-size:18px;font-family:"Secular One",sans-serif;white-space:nowrap;overflow:hidden}
+#me .face{font-size:30px}
+#clock{font-family:"Secular One",sans-serif;font-size:30px;color:var(--gold);font-variant-numeric:tabular-nums}
+#clock.low{color:var(--red)}
+#score{justify-self:end;display:flex;gap:10px;font-size:20px;font-family:"Secular One",sans-serif;white-space:nowrap}
+#score span{display:flex;align-items:center;gap:4px}
+#score svg{width:20px;height:23px}
+#bubble{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.95);color:var(--navy);border-radius:28px;padding:16px 20px;text-align:center;font-size:25px;font-family:"Secular One",sans-serif;line-height:1.2;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #bubble small{display:block;font-family:"Varela Round",sans-serif;font-size:17px;margin-top:6px;color:#334}
-#top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.chip{background:rgba(11,42,107,.85);border-radius:999px;padding:8px 16px;font-size:18px}
-#reset{background:rgba(255,255,255,.2);color:#fff;font-size:15px;padding:8px 14px;border-radius:999px}
+#camBtnWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--navy)}
 
-/* מצאת סביבון */
-#found{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(11,42,107,.94);text-align:center;padding:24px}
-#found h2{font-family:"Secular One",sans-serif;font-size:48px;color:var(--gold)}
-#found p{font-size:20px}
-#err{color:#ffd0d0;font-size:17px;max-width:320px}
+/* כרטיסיית טריוויה */
+#trivia{position:fixed;inset:0;background:rgba(11,42,107,.9);display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:min(420px,100%);background:#fff;color:var(--navy);border-radius:32px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 10px 0 var(--gold)}
+.card .found{font-family:"Secular One",sans-serif;font-size:28px}
+.ring{position:relative;width:74px;height:74px}
+.ring svg{width:74px;height:74px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-family:"Secular One",sans-serif}
+#play{width:120px;height:120px;border-radius:50%;background:var(--gold);box-shadow:0 6px 0 #b07800;display:flex;align-items:center;justify-content:center}
+#play svg{width:56px;height:56px;margin-left:-8px}
+#play.again{width:64px;height:64px}
+#play.again svg{width:28px;height:28px}
+#qtext{font-size:15px;color:#556}
+#answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.ans{aspect-ratio:1;border-radius:24px;background:#eef3ff;font-size:clamp(44px,14vw,64px);font-family:"Secular One",sans-serif;color:var(--navy);display:flex;align-items:center;justify-content:center;padding:8px;border:4px solid transparent;transition:transform .15s}
+.ans svg{width:70%;height:auto}
+.ans:active{transform:scale(.94)}
+.ans.wrong{background:#ffe1e1;border-color:var(--red);opacity:.5;animation:shake .4s}
+.ans.right{background:#ddffe9;border-color:var(--green);animation:pop .5s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{50%{transform:scale(1.15)}}
+#feedback{font-family:"Secular One",sans-serif;font-size:24px;min-height:30px}
+
+/* סוף */
+#board{width:min(380px,100%);display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:32px 40px 1fr auto;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 12px;font-size:18px;text-align:right}
+.row.mine{background:var(--gold);color:var(--navy)}
+.row .f{font-size:28px}
+.row .n{font-family:"Secular One",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
 
-<section id="start">
-  <svg class="spin" width="140" height="160" viewBox="0 0 140 160" aria-hidden="true">
-    <rect x="62" y="0" width="16" height="34" rx="6" fill="#ffc83d"/>
-    <path d="M20 34h100v62L70 156 20 96z" fill="#ffc83d"/>
-    <path d="M70 34h50v62L70 156z" fill="#e0a516"/>
-    <text x="45" y="82" font-size="40" font-family="Secular One" fill="#0b2a6b" text-anchor="middle">נ</text>
-    <text x="95" y="82" font-size="40" font-family="Secular One" fill="#0b2a6b" text-anchor="middle">ג</text>
-  </svg>
+<section class="screen" id="loading"><div class="logo spin" id="logo1"></div><p id="loadMsg">טוען...</p></section>
+
+<section class="screen" id="join" hidden>
   <h1>ציד הסביבונים</h1>
-  <p>סורקים את השלט של כל חדר. אדום: יש פה סביבון! כחול: אין, עוברים לחדר אחר.</p>
-  <button class="big" id="go">יאללה, מחפשים!</button>
-  <p id="err" hidden></p>
+  <p>איך קוראים לך?</p>
+  <input id="nameIn" maxlength="14" placeholder="השם שלי" autocomplete="off">
+  <p>בחרו דמות:</p>
+  <div class="avatars" id="avatars"></div>
+  <button class="big" id="joinBtn" disabled>אישור</button>
+  <p class="msg" id="joinMsg" hidden></p>
+</section>
+
+<section class="screen" id="wait" hidden>
+  <div style="font-size:90px" id="waitFace"></div>
+  <h2 id="waitTitle"></h2>
+  <p id="waitText"></p>
+  <div class="logo spin" id="logo2"></div>
 </section>
 
 <section id="game" hidden>
   <video id="cam" playsinline muted></video>
   <div id="glow"></div>
-  <div id="top"><span class="chip" id="count"></span><button id="reset">איפוס</button></div>
-  <div id="bubble">כוונו את המצלמה לשלט של החדר<small>השלט נראה כמו ריבוע עם נקודות</small></div>
+  <div id="bubble"></div>
+  <div id="camBtnWrap" hidden><button class="big" id="camBtn">פותחים מצלמה ומתחילים!</button></div>
+  <header id="bar">
+    <div id="me"><span class="face" id="meFace"></span><span id="meName"></span></div>
+    <div id="clock">16:00</div>
+    <div id="score"><span id="sFound"></span><span>✅ <b id="sRight">0</b></span></div>
+  </header>
 </section>
 
-<section id="found" hidden>
-  <svg width="120" height="140" viewBox="0 0 140 160" aria-hidden="true" class="spin">
-    <rect x="62" y="0" width="16" height="34" rx="6" fill="#ffc83d"/>
-    <path d="M20 34h100v62L70 156 20 96z" fill="#ffc83d"/>
-    <path d="M70 34h50v62L70 156z" fill="#e0a516"/>
-  </svg>
-  <h2>מצאת סביבון!</h2>
-  <p id="foundText"></p>
-  <p>(בשלב הבא תקפוץ כאן שאלת טריוויה)</p>
-  <button class="big" id="cont">ממשיכים לחפש</button>
+<section id="trivia" hidden>
+  <div class="card">
+    <div class="found">🎉 מצאת סביבון!</div>
+    <div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="#eef3ff" stroke-width="8"/><circle id="ringArc" cx="37" cy="37" r="32" fill="none" stroke="#ffc83d" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0"/></svg><b id="qClock">90</b></div>
+    <button id="play" aria-label="השמעת השאלה"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#0b2a6b"/></svg></button>
+    <div id="answers" hidden></div>
+    <div id="qtext" hidden></div>
+    <div id="feedback"></div>
+    <button class="big" id="qNext" hidden>ממשיכים לחפש</button>
+  </div>
 </section>
 
+<section class="screen" id="end" hidden>
+  <h1>המשחק נגמר!</h1>
+  <p id="endMine"></p>
+  <div id="board"></div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="firebase-config.js"></script>
+<script src="shared.js"></script>
 <script>
 {
-  // ---- הגדרות לדוגמה (בשלב 4 המנהלת תקבע את זה) ----
-  const ROOMS = {salon: "הסלון", kitchen: "המטבח", kids: "חדר הילדים"};
-  const SEVIVONS = {s1: {room: "salon", color: "כחול"}, s2: {room: "kitchen", color: "אדום"}};
+  const G = window.GAME, $ = id => document.getElementById(id);
+  const SCREENS = ["loading", "join", "wait", "game", "end"];
+  const show = id => SCREENS.forEach(s => $(s).hidden = s !== id);
+  $("logo1").innerHTML = $("logo2").innerHTML = G.SEVIVON_SVG;
+  $("sFound").innerHTML = G.SEVIVON_SVG + ' <b id="sFoundN">0</b>';
 
-  const $ = id => document.getElementById(id);
+  let fb, me = null, game = {}, claims = {}, players = {}, stream = null;
+  let avatar = null, currentRoom = null, lastSeen = 0, busy = false, trivia = null;
+
+  // ---------- כניסה ----------
+  $("avatars").innerHTML = G.AVATARS.map(a => `<button class="av" data-a="${a}">${a}</button>`).join("");
+  const checkJoin = () => $("joinBtn").disabled = !($("nameIn").value.trim() && avatar);
+  $("avatars").onclick = e => {
+    const b = e.target.closest(".av"); if (!b) return;
+    avatar = b.dataset.a;
+    document.querySelectorAll(".av").forEach(x => x.classList.toggle("on", x === b));
+    checkJoin();
+  };
+  $("nameIn").oninput = checkJoin;
+  $("joinBtn").onclick = async () => {
+    $("joinBtn").disabled = true;
+    await fb.db.ref("players/" + fb.uid).set({
+      name: $("nameIn").value.trim(), avatar, status: "pending",
+      found: 0, correct: 0, joinedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+  };
+
+  // ---------- ניתוב בין המסכים ----------
+  function route() {
+    if (!fb) return;
+    if (!me || me.status === "rejected") {
+      show("join");
+      $("joinMsg").hidden = !(me && me.status === "rejected");
+      $("joinMsg").textContent = "המנהלת לא אישרה. אפשר לנסות שוב.";
+      return;
+    }
+    $("waitFace").textContent = me.avatar;
+    if (me.status === "pending") {
+      show("wait"); $("waitTitle").textContent = `שלום ${me.name}!`;
+      $("waitText").textContent = "מחכים שהמנהלת תאשר אותך...";
+      return;
+    }
+    const left = (game.endsAt || 0) - fb.now();
+    if (game.state !== "running") {
+      show("wait"); $("waitTitle").textContent = `${me.name}, אושרת! 🎉`;
+      $("waitText").textContent = "מחכים שהמנהלת תתחיל את המשחק...";
+      return;
+    }
+    if (left <= 0) { closeTrivia(); stopCam(); renderEnd(); show("end"); return; }
+    show("game");
+    $("camBtnWrap").hidden = !!stream;
+    $("meFace").textContent = me.avatar; $("meName").textContent = me.name;
+    $("sFoundN").textContent = me.found || 0; $("sRight").textContent = me.correct || 0;
+    $("clock").textContent = fmtTime(left);
+    $("clock").classList.toggle("low", left < 60000);
+  }
+  setInterval(() => { route(); tickTrivia(); }, 500);
+
+  // ---------- מצלמה וסריקה ----------
   const video = $("cam"), glow = $("glow"), bubble = $("bubble");
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", {willReadFrequently: true});
 
-  let found = new Set();
-  try { found = new Set(JSON.parse(localStorage.getItem("found") || "[]")); } catch (e) {}
-  let currentRoom = null, paused = false, lastSeen = 0;
-
-  const save = () => { try { localStorage.setItem("found", JSON.stringify([...found])); } catch (e) {} };
-  const left = room => Object.entries(SEVIVONS).filter(([id, s]) => s.room === room && !found.has(id)).length;
+  $("camBtn").onclick = async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
+      video.srcObject = stream; await video.play();
+      speakHe(""); // פותח את ההקראה באייפון
+      showRoom(); route();
+    } catch (e) {
+      stream = null;
+      say("לא הצלחנו לפתוח את המצלמה", "צריך לאשר גישה למצלמה ולנסות שוב");
+      $("camBtnWrap").hidden = false;
+    }
+  };
+  function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 
   function say(main, sub, mood) {
-    bubble.innerHTML = "";
-    bubble.append(main);
+    bubble.textContent = main;
     if (sub) { const s = document.createElement("small"); s.textContent = sub; bubble.append(s); }
     glow.className = mood || "";
   }
-  function updateCount() {
-    $("count").textContent = `נמצאו ${found.size} מתוך ${Object.keys(SEVIVONS).length} סביבונים`;
-  }
+  const roomName = r => (game.rooms && game.rooms[r]) || G.DEFAULT_ROOM_NAMES[r];
+  const freeIn = r => Object.keys(G.SEVIVONS).filter(s => G.SEVIVONS[s] === r && !claims[s]).length;
 
   function showRoom() {
     if (!currentRoom) return say("כוונו את המצלמה לשלט של החדר", "השלט נראה כמו ריבוע עם נקודות");
-    const name = ROOMS[currentRoom];
-    if (left(currentRoom) > 0) say(`🔥 חם! יש סביבון ב${name}`, "חפשו טוב, ואז כוונו אליו את המצלמה", "hot");
-    else say(`❄️ קר! אין סביבון ב${name}`, "לכו לחדר אחר וסרקו את השלט שלו", "cold");
+    if (freeIn(currentRoom) > 0) say(`🔥 חם! יש סביבון ב${roomName(currentRoom)}`, "חפשו טוב, ואז כוונו אליו את המצלמה", "hot");
+    else say(`❄️ קר! אין סביבון ב${roomName(currentRoom)}`, "לכו לחדר אחר וסרקו את השלט שלו", "cold");
   }
 
-  function handleCode(text, sizeRatio) {
+  async function handleCode(text, size) {
     const [tag, kind, id] = text.split(":");
     if (tag !== "HANUKA") return;
-    if (kind === "ROOM" && ROOMS[id]) { currentRoom = id; showRoom(); }
-    if (kind === "SEVIVON" && SEVIVONS[id]) {
-      if (found.has(id)) return say("את הסביבון הזה כבר מצאו 😊", "חפשו סביבון אחר", "cold");
-      if (sizeRatio > 0.28) return celebrate(id);
-      say("🔥🔥 רותח! הנה הוא!", "תתקרבו עוד קצת אל הסביבון", "hot");
+    if (kind === "ROOM" && G.ROOMS.includes(id)) { currentRoom = id; showRoom(); }
+    if (kind === "SEVIVON" && G.SEVIVONS[id]) {
+      const c = claims[id];
+      if (c && c.by === fb.uid) return say("את הסביבון הזה כבר מצאת 😊", "חפשו סביבון אחר", "cold");
+      if (c) return say("אוי! מישהו אחר כבר מצא את הסביבון הזה", "מהר, חפשו סביבון אחר", "cold");
+      if (size < 0.22) return say("🔥🔥 רותח! הנה הוא!", "תתקרבו עוד קצת אל הסביבון", "hot");
+      busy = true;
+      const res = await fb.db.ref("sevivons/" + id).transaction(cur => cur ? undefined : {by: fb.uid, at: Date.now()});
+      if (res.committed) {
+        await fb.db.ref(`players/${fb.uid}/found`).transaction(n => (n || 0) + 1);
+        if (navigator.vibrate) navigator.vibrate([100, 60, 200]);
+        openTrivia();
+      } else {
+        busy = false;
+        say("אוי! מישהו אחר הקדים אותך", "חפשו סביבון אחר", "cold");
+      }
     }
   }
 
-  function celebrate(id) {
-    paused = true;
-    found.add(id); save(); updateCount();
-    if (navigator.vibrate) navigator.vibrate([100, 60, 200]);
-    $("foundText").textContent = `סביבון ${SEVIVONS[id].color} ב${ROOMS[SEVIVONS[id].room]}`;
-    $("found").hidden = false;
-  }
-
   function scan() {
-    if (!paused && video.readyState >= 2) {
+    if (!busy && stream && video.readyState >= 2 && !$("game").hidden) {
       const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
       canvas.width = w; canvas.height = h;
       ctx.drawImage(video, 0, 0, w, h);
       const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: "dontInvert"});
       if (code) {
         const l = code.location;
-        const size = Math.hypot(l.topRightCorner.x - l.topLeftCorner.x, l.topRightCorner.y - l.topLeftCorner.y) / w;
         lastSeen = Date.now();
-        handleCode(code.data, size);
-      } else if (lastSeen && Date.now() - lastSeen > 2500) {
-        lastSeen = 0; showRoom();
-      }
+        handleCode(code.data, Math.hypot(l.topRightCorner.x - l.topLeftCorner.x, l.topRightCorner.y - l.topLeftCorner.y) / w);
+      } else if (lastSeen && Date.now() - lastSeen > 2500) { lastSeen = 0; showRoom(); }
     }
     setTimeout(scan, 150);
   }
 
-  $("go").onclick = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
-      video.srcObject = stream;
-      await video.play();
-      $("start").hidden = true; $("game").hidden = false;
-      updateCount(); showRoom(); scan();
-    } catch (e) {
-      $("err").hidden = false;
-      $("err").textContent = "לא הצלחנו לפתוח את המצלמה. צריך לאשר גישה למצלמה בדפדפן ולנסות שוב.";
+  // ---------- טריוויה ----------
+  function pickQuestion() {
+    const asked = (me && me.asked) || {};
+    let pool = QUESTIONS.filter(q => !asked[q.id]);
+    if (!pool.length) pool = QUESTIONS;
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    const opts = q.a.map((a, i) => ({...a, right: i === 0})).sort(() => Math.random() - .5);
+    return {q, opts};
+  }
+  function openTrivia() {
+    const {q, opts} = pickQuestion();
+    fb.db.ref(`players/${fb.uid}/asked/${q.id}`).set(true);
+    trivia = {q, opts, tries: 0, done: false, deadline: Date.now() + G.QUESTION_SECONDS * 1000};
+    $("answers").innerHTML = opts.map((o, i) =>
+      `<button class="ans" data-i="${i}" aria-label="${escapeHtml(o.s)}">${o.i === "SEVIVON" ? G.SEVIVON_SVG : o.i}</button>`).join("");
+    $("answers").hidden = true; $("qtext").hidden = true; $("qtext").textContent = q.q;
+    $("play").classList.remove("again"); $("play").hidden = false;
+    $("feedback").textContent = "לחצו על הכפתור כדי לשמוע את השאלה";
+    $("qNext").hidden = true;
+    $("trivia").hidden = false;
+    tickTrivia();
+  }
+  $("play").onclick = () => {
+    if (!trivia) return;
+    speakHe(trivia.q.q);
+    $("answers").hidden = false; $("qtext").hidden = false;
+    $("play").classList.add("again");
+    if (!trivia.done) $("feedback").textContent = "";
+  };
+  $("answers").onclick = e => {
+    const b = e.target.closest(".ans");
+    if (!b || !trivia || trivia.done || b.classList.contains("wrong")) return;
+    const o = trivia.opts[b.dataset.i];
+    if (o.right) {
+      b.classList.add("right"); trivia.done = true;
+      $("feedback").textContent = "⭐ כל הכבוד! קיבלת נקודה!"; speakHe("כל הכבוד!");
+      fb.db.ref(`players/${fb.uid}/correct`).transaction(n => (n || 0) + 1);
+      setTimeout(closeTrivia, 2200);
+    } else {
+      b.classList.add("wrong"); trivia.tries++;
+      if (trivia.tries < 2) { $("feedback").textContent = "לא נורא, נסו שוב!"; speakHe("לא נורא, נסו שוב"); }
+      else revealAnswer("לא נורא!");
     }
   };
-  $("cont").onclick = () => { $("found").hidden = true; paused = false; showRoom(); };
-  $("reset").onclick = () => { found.clear(); save(); currentRoom = null; updateCount(); showRoom(); };
+  function revealAnswer(prefix) {
+    trivia.done = true;
+    const i = trivia.opts.findIndex(o => o.right);
+    const btn = $("answers").children[i];
+    $("answers").hidden = false; $("qtext").hidden = false;
+    if (btn) btn.classList.add("right");
+    const ans = trivia.opts[i].s;
+    $("feedback").textContent = `${prefix} התשובה הנכונה: ${ans}`;
+    speakHe(`${prefix} התשובה הנכונה היא ${ans}`);
+    $("qNext").hidden = false;
+  }
+  function tickTrivia() {
+    if (!trivia) return;
+    const left = trivia.deadline - Date.now();
+    if (!trivia.done) {
+      $("qClock").textContent = Math.max(0, Math.ceil(left / 1000));
+      $("ringArc").setAttribute("stroke-dashoffset", 201 * (1 - Math.max(0, left) / (G.QUESTION_SECONDS * 1000)));
+      $("ringArc").setAttribute("stroke", left < 15000 ? "#ff3b3b" : "#ffc83d");
+      if (left <= 0) revealAnswer("נגמר הזמן!");
+    }
+  }
+  function closeTrivia() {
+    if (!trivia) return;
+    trivia = null; busy = false; $("trivia").hidden = true;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    showRoom();
+  }
+  $("qNext").onclick = closeTrivia;
+
+  // ---------- סוף המשחק ----------
+  function renderEnd() {
+    if (!me) return;
+    $("endMine").textContent = `${me.avatar} ${me.name}: מצאת ${me.found || 0} סביבונים וענית נכון על ${me.correct || 0} שאלות!`;
+    const list = Object.entries(players).filter(([, p]) => p.status === "approved")
+      .sort(([, a], [, b]) => (b.correct || 0) - (a.correct || 0) || (b.found || 0) - (a.found || 0));
+    $("board").innerHTML = list.map(([id, p], i) => `<div class="row ${id === fb.uid ? "mine" : ""}">
+      <b>${["🥇", "🥈", "🥉"][i] || i + 1}</b><span class="f">${escapeHtml(p.avatar)}</span>
+      <span class="n">${escapeHtml(p.name)}</span><span>✅ ${p.correct || 0} · 🔍 ${p.found || 0}</span></div>`).join("");
+  }
+
+  // ---------- התחברות ----------
+  connectFirebase().then(f => {
+    fb = f;
+    fb.db.ref("players/" + fb.uid).on("value", s => { me = s.val(); route(); });
+    fb.db.ref("game").on("value", s => { game = s.val() || {}; if (game.state !== "running") currentRoom = null; route(); });
+    fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; if (!busy && stream) showRoom(); });
+    fb.db.ref("players").on("value", s => { players = s.val() || {}; if (!$("end").hidden) renderEnd(); });
+    scan();
+  }).catch(e => {
+    $("loadMsg").textContent = e.message === "no-config"
+      ? "המשחק עוד לא מחובר ל-Firebase (חסרות הגדרות)."
+      : "בעיה בחיבור לשרת. בדקו אינטרנט ונסו לרענן.";
+  });
 }
 </script>
 </body>

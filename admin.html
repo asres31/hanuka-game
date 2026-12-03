@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2a6b">
+<title>ציד הסביבונים - מנהלת</title>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a6b;--gold:#ffc83d;--red:#ff3b3b;--green:#1fa85a;--bg:#f4f7ff}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--navy);font:16px/1.5 "Varela Round",system-ui,sans-serif;padding:0 max(4vw,14px) calc(30px + env(safe-area-inset-bottom,0px))}
+button,input{font:inherit;border:0}
+button{cursor:pointer}
+header{margin:0 calc(-1*max(4vw,14px));padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,14px) 16px;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+h1{font-family:"Secular One",sans-serif;font-size:28px;color:var(--gold);flex:1}
+#status{font-family:"Secular One",sans-serif;font-size:20px}
+#clock{font-family:"Secular One",sans-serif;font-size:34px;color:var(--gold);font-variant-numeric:tabular-nums}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.btn{padding:12px 20px;border-radius:14px;font-family:"Secular One",sans-serif;font-size:18px;background:#dfe6f7;color:var(--navy)}
+.btn.go{background:var(--gold);box-shadow:0 4px 0 #b07800}
+.btn.stop{background:var(--red);color:#fff}
+.btn.ok{background:var(--green);color:#fff}
+.btn:disabled{opacity:.4}
+section{background:#fff;border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 2px 0 #dfe6f7}
+h2{font-family:"Secular One",sans-serif;font-size:22px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:15px;padding:0 10px}
+.empty{color:#778}
+.req{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef}
+.req:first-of-type{border-top:0}
+.req .f{font-size:36px}
+.req .n{flex:1;font-family:"Secular One",sans-serif;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th{text-align:right;font-size:14px;color:#667;font-weight:normal;padding:6px}
+td{padding:8px 6px;border-top:1px solid #eef;font-size:18px}
+td.num{font-family:"Secular One",sans-serif;font-size:22px;text-align:center;width:70px}
+th.num{text-align:center}
+.who{display:flex;align-items:center;gap:8px}
+.who .f{font-size:28px}
+.x{background:none;color:#99a;font-size:18px;padding:4px 8px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.room{border:2px solid #dfe6f7;border-radius:16px;padding:12px}
+.room label{font-size:14px;color:#667;display:block}
+.room input{width:100%;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #dfe6f7;margin:4px 0 10px}
+.sev{display:flex;align-items:center;gap:8px;font-size:16px;padding:4px 0}
+.sev svg{width:20px;height:23px;flex:none}
+.sev.taken{color:#99a}
+a{color:var(--navy)}
+@media(max-width:520px){td,th{padding:6px 3px}td.num{width:48px;font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>מסך המנהלת</h1>
+  <span id="status">מתחבר...</span>
+  <span id="clock">16:00</span>
+</header>
+
+<div class="ctrl">
+  <button class="btn go" id="start">▶ התחלת משחק (16 דקות)</button>
+  <button class="btn stop" id="stop">⏹ סיום עכשיו</button>
+  <button class="btn" id="newGame">🔄 משחק חדש</button>
+  <button class="btn" id="wipe">🗑️ מחיקת כל השחקנים</button>
+</div>
+<p class="empty" id="confirmBox" hidden><span id="confirmText"></span> <button class="btn stop" id="yes">כן</button> <button class="btn" id="no">ביטול</button></p>
+
+<section>
+  <h2>בקשות הצטרפות <span class="badge" id="pendN" hidden></span></h2>
+  <div id="pending"></div>
+</section>
+
+<section>
+  <h2>טבלת ניקוד</h2>
+  <div style="overflow-x:auto">
+    <table><thead><tr><th>שחקן</th><th class="num">סביבונים</th><th class="num">נכון ✅</th><th></th></tr></thead>
+    <tbody id="scores"></tbody></table>
+  </div>
+</section>
+
+<section>
+  <h2>חדרים וסביבונים</h2>
+  <p class="empty" style="margin-bottom:12px">כתבו את שם כל חדר, והחביאו בו את שני הסביבונים שלו. <a href="codes.html" target="_blank">לדף השלטים להדפסה</a></p>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+  const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
+  let fb, game = {}, players = {}, claims = {}, pendingAction = null;
+  const SEV_NAMES = {s1: "1", s2: "2", s3: "3", s4: "4", s5: "5", s6: "6", s7: "7", s8: "8"};
+
+  function confirmDo(text, fn) {
+    pendingAction = fn; $("confirmText").textContent = text; $("confirmBox").hidden = false;
+  }
+  $("yes").onclick = () => { $("confirmBox").hidden = true; pendingAction && pendingAction(); };
+  $("no").onclick = () => { $("confirmBox").hidden = true; };
+
+  const running = () => game.state === "running" && fb && game.endsAt > fb.now();
+
+  function renderTop() {
+    if (!fb) return;
+    const r = running();
+    const left = r ? game.endsAt - fb.now() : G.MINUTES * 60000;
+    $("clock").textContent = fmtTime(game.state === "running" && !r ? 0 : left);
+    $("status").textContent = r ? "🟢 המשחק רץ" : game.state === "running" ? "🏁 המשחק נגמר" : "⏳ ממתינים להתחלה";
+    $("start").disabled = game.state === "running";
+    $("stop").disabled = !r;
+  }
+  setInterval(renderTop, 500);
+
+  function renderPlayers() {
+    const all = Object.entries(players);
+    const pend = all.filter(([, p]) => p.status === "pending");
+    $("pendN").hidden = !pend.length; $("pendN").textContent = pend.length;
+    $("pending").innerHTML = pend.length ? pend.map(([id, p]) => `<div class="req">
+      <span class="f">${E(p.avatar)}</span><span class="n">${E(p.name)}</span>
+      <button class="btn ok" data-ok="${E(id)}">אישור</button><button class="btn" data-no="${E(id)}">דחייה</button></div>`).join("")
+      : '<p class="empty">אין בקשות חדשות</p>';
+    const ok = all.filter(([, p]) => p.status === "approved")
+      .sort(([, a], [, b]) => (b.correct || 0) - (a.correct || 0) || (b.found || 0) - (a.found || 0));
+    $("scores").innerHTML = ok.length ? ok.map(([id, p], i) => `<tr>
+      <td><span class="who"><b>${["🥇", "🥈", "🥉"][i] || i + 1}</b><span class="f">${E(p.avatar)}</span>${E(p.name)}</span></td>
+      <td class="num">${p.found || 0}</td><td class="num">${p.correct || 0}</td>
+      <td><button class="x" data-del="${E(id)}" aria-label="הסרה">✕</button></td></tr>`).join("")
+      : '<tr><td colspan="4" class="empty">עוד אין שחקנים מאושרים</td></tr>';
+  }
+  document.body.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t || !fb) return;
+    if (t.dataset.ok) fb.db.ref(`players/${t.dataset.ok}/status`).set("approved");
+    if (t.dataset.no) fb.db.ref(`players/${t.dataset.no}/status`).set("rejected");
+    if (t.dataset.del) confirmDo("להסיר את השחקן?", () => fb.db.ref("players/" + t.dataset.del).remove());
+  });
+
+  function renderRooms() {
+    const box = $("rooms");
+    const focused = document.activeElement && document.activeElement.dataset.room;
+    G.ROOMS.forEach((r, i) => {
+      let el = box.querySelector(`[data-box="${r}"]`);
+      if (!el) {
+        el = document.createElement("div"); el.className = "room"; el.dataset.box = r;
+        el.innerHTML = `<label>שם חדר ${i + 1}</label><input data-room="${r}" maxlength="20"><div class="list"></div>`;
+        el.querySelector("input").onchange = ev => fb.db.ref("game/rooms/" + r).set(ev.target.value.trim() || G.DEFAULT_ROOM_NAMES[r]);
+        box.append(el);
+      }
+      const inp = el.querySelector("input");
+      if (focused !== r) inp.value = (game.rooms && game.rooms[r]) || G.DEFAULT_ROOM_NAMES[r];
+      el.querySelector(".list").innerHTML = Object.keys(G.SEVIVONS).filter(s => G.SEVIVONS[s] === r).map(s => {
+        const c = claims[s], p = c && players[c.by];
+        return `<div class="sev ${c ? "taken" : ""}">${G.SEVIVON_SVG}<span>סביבון ${SEV_NAMES[s]}: ${c ? `נמצא ע״י ${p ? E(p.avatar + " " + p.name) : "שחקן"}` : "עוד מוחבא"}</span></div>`;
+      }).join("");
+    });
+  }
+
+  $("start").onclick = () => confirmDo("להתחיל את המשחק לכל השחקנים?", async () => {
+    await fb.db.ref("sevivons").remove();
+    await fb.db.ref("game").update({state: "running", endsAt: fb.now() + G.MINUTES * 60000});
+  });
+  $("stop").onclick = () => confirmDo("לסיים את המשחק עכשיו?", () => fb.db.ref("game/endsAt").set(fb.now()));
+  $("newGame").onclick = () => confirmDo("להתחיל משחק חדש? הניקוד והסביבונים יתאפסו, השחקנים יישארו.", async () => {
+    const upd = {"game/state": "lobby", "game/endsAt": null, sevivons: null};
+    Object.keys(players).forEach(id => { upd[`players/${id}/found`] = 0; upd[`players/${id}/correct`] = 0; upd[`players/${id}/asked`] = null; });
+    await fb.db.ref().update(upd);
+  });
+  $("wipe").onclick = () => confirmDo("למחוק את כל השחקנים? הם יצטרכו להירשם מחדש.", () =>
+    fb.db.ref().update({players: null, sevivons: null, "game/state": "lobby", "game/endsAt": null}));
+
+  connectFirebase().then(f => {
+    fb = f;
+    fb.db.ref("game").on("value", s => { game = s.val() || {}; renderTop(); renderRooms(); });
+    fb.db.ref("players").on("value", s => { players = s.val() || {}; renderPlayers(); renderRooms(); });
+    fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; renderRooms(); });
+  }).catch(e => {
+    $("status").textContent = e.message === "no-config" ? "⚠️ חסרות הגדרות Firebase" : "⚠️ בעיה בחיבור";
+  });
+}
+</script>
+</body>
+</html>
