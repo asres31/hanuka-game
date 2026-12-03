@@ -157,7 +157,7 @@ th.num{text-align:center}
   <p class="empty" style="margin-bottom:6px">לכל שאלה: כותבים את השאלה, בוחרים 3 תשובות כאייקונים (אימוג׳י), מסמנים בעיגול את הנכונה, ובוחרים איך השאלה תושמע: 🎙️ הקלטה שלך או 🤖 הקראה אוטומטית. הכל נשמר לבד.</p>
   <div class="tools">
     <button class="btn go" id="qAdd">➕ הוספת שאלה</button>
-    <button class="btn" id="qSample">📦 הוספת 24 שאלות לדוגמה</button>
+    <button class="btn" id="qSample">✨ השלמת שאלות לפי מספר הסביבונים</button>
   </div>
   <p class="empty" style="font-size:14px">אייקונים מוכנים: לוחצים על תיבת אייקון ואז על אחד מאלה</p>
   <div class="palette" id="palette"></div>
@@ -200,13 +200,14 @@ th.num{text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=7"></script>
-<script src="shared.js?v=7"></script>
+<script src="firebase-config.js?v=8"></script>
+<script src="shared.js?v=8"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
   let fb, game = {}, players = {}, claims = {}, pendingAction = null;
   let recorder = null, recId = null, recTimer = null, finaleShownFor = null;
+  let fillMsg = "";
   const rid = p => p + Math.random().toString(36).slice(2, 8);
 
   function confirmDo(text, fn) { pendingAction = fn; $("confirmText").textContent = text; $("confirmBox").hidden = false; }
@@ -268,7 +269,7 @@ th.num{text-align:center}
     $("printLink").hidden = !st.definedAt;
     if (!st.definedAt) { s.className = "state"; s.textContent = "אחרי שמוסיפים את כל החדרים, לוחצים על ⚙️ הגדר משחק, ואז נוצרים קודי ה-QR להדפסה."; }
     else if (st.dirty) { s.className = "state warn"; s.textContent = "⚠️ שיניתם חדרים אחרי ההגדרה. לוחצים שוב על ⚙️ הגדר משחק ומדפיסים מחדש (הקודים מתחלפים)."; }
-    else { s.className = "state good"; s.textContent = `✅ המשחק מוגדר: ${st.rooms.length} שלטי חדרים ו-${Object.keys(st.cards).length} כרטיסי סביבון מוכנים להדפסה.`; }
+    else { s.className = "state good"; s.textContent = `✅ המשחק מוגדר: ${st.rooms.length} שלטי חדרים ו-${Object.keys(st.cards).length} כרטיסי סביבון מוכנים להדפסה.` + fillMsg; }
     if (focused) return;
     $("rooms").innerHTML = st.rooms.length ? st.rooms.map(r => {
       const cards = Object.entries(st.cards).filter(([, c]) => c.room === r.id).sort(([, a], [, b]) => a.num - b.num);
@@ -330,6 +331,10 @@ th.num{text-align:center}
       const nums = ids.map((_, i) => i + 1).sort(() => Math.random() - .5);
       const cards = {}; ids.forEach((c, i) => { cards[c.id] = {room: c.room, num: nums[i]}; });
       await fb.db.ref().update({"game/setup/cards": cards, "game/setup/definedAt": fb.now(), "game/setup/dirty": false, sevivons: null});
+      const added = fillQuestions(ids.length);
+      fillMsg = added ? ` נוספו אוטומטית ${added} שאלות חנוכה (שאלה לכל סביבון), ואפשר לערוך אותן למטה.` : "";
+      if (qs.length < ids.length) fillMsg += ` שימו לב: יש ${ids.length} סביבונים ורק ${qs.length} שאלות, כדאי להוסיף עוד שאלות.`;
+      renderRooms();
     };
     if (st.definedAt) confirmDo("להגדיר מחדש? כל הקודים יתחלפו וצריך להדפיס שוב.", go); else go();
   };
@@ -366,7 +371,8 @@ th.num{text-align:center}
       <span class="vnote">${recId === q.id ? "מקליטים... לחצו ⏹ בסוף" : has ? "✅ הוקלט" : "עוד לא הוקלט (עד אז תהיה הקראה אוטומטית)"}</span>`;
   }
   function renderQs() {
-    $("qCount").textContent = qs.length ? `(${qs.filter(qOk).length} שאלות מוכנות)` : "";
+    const need = sevivonTotal();
+    $("qCount").textContent = qs.length || need ? `(${qs.filter(qOk).length} שאלות מוכנות${need ? ` · ${need} סביבונים במשחק` : ""})` : "";
     $("qAdd2").hidden = qs.length < 3;
     $("qEdit").innerHTML = qs.length ? qs.map((q, n) => `<div class="qc ${qOk(q) ? "" : "bad"}" data-qid="${E(q.id)}">
       <div class="qh"><b>${n + 1}</b><input class="qq" data-f="q" value="${E(q.q)}" placeholder="כתבו כאן את השאלה"><button class="x" data-qdel="${E(q.id)}" aria-label="מחיקת שאלה">🗑</button></div>
@@ -375,7 +381,7 @@ th.num{text-align:center}
         <input class="as" data-f="s" data-j="${j}" value="${E(a.s)}" placeholder="${j === 0 ? "מה מוקרא (למשל: סופגנייה)" : "שם התשובה"}"></label>`).join("")}
       <div class="voice">${voiceRow(q)}</div>
       ${qOk(q) ? "" : '<p class="qwarn">שאלה לא שלמה: היא לא תופיע במשחק עד שימלאו שאלה ו-3 אייקונים</p>'}
-    </div>`).join("") : '<p class="empty">עוד אין שאלות. מוסיפים שאלה, או לוחצים על 📦 כדי להתחיל משאלות לדוגמה.</p>';
+    </div>`).join("") : '<p class="empty">עוד אין שאלות. כשלוחצים על ⚙️ הגדר משחק, נוספות אוטומטית שאלות חנוכה לפי מספר הסביבונים. אפשר גם להוסיף שאלה בעצמך.</p>';
   }
   const findQ = el => { const c = el.closest(".qc"); return c && qs.find(q => q.id === c.dataset.qid); };
   $("qEdit").addEventListener("focusin", e => { if (e.target.classList.contains("ai")) lastIcon = e.target; });
@@ -412,11 +418,20 @@ th.num{text-align:center}
     const inp = $("qEdit").querySelector(`[data-qid="${id}"] .qq`); if (inp) { inp.scrollIntoView({block: "center"}); inp.focus(); }
   };
   $("qAdd").onclick = $("qAdd2").onclick = addQ;
-  $("qSample").onclick = () => {
-    if (!fb) return;
+  // משלים שאלות חנוכה לגילאי 4–8 מהמאגר, עד שיש שאלה לכל סביבון. לא מוחק שאלות קיימות.
+  const sevivonTotal = () => getSetup(game).rooms.filter(r => !r.fake).reduce((n, r) => n + (r.count || 0), 0);
+  function fillQuestions(target) {
+    if (!fb || qs.length >= target) return 0;
     const have = new Set(qs.map(q => q.id));
-    QUESTIONS.filter(q => !have.has(q.id)).forEach(q => qs.push(normQ({...q, voice: "auto"})));
-    saveQs(); renderQs();
+    const pool = QUESTIONS.filter(q => !have.has(q.id)).sort(() => Math.random() - .5).slice(0, target - qs.length);
+    pool.forEach(q => qs.push(normQ({...q, voice: "auto"})));
+    if (pool.length) { saveQs(); renderQs(); }
+    return pool.length;
+  }
+  $("qSample").onclick = () => {
+    const n = sevivonTotal();
+    if (!n) { $("qCount").textContent = "(קודם מוסיפים חדרים עם סביבונים)"; return; }
+    if (!fillQuestions(n)) $("qCount").textContent = `(כבר יש ${qs.length} שאלות, מספיק ל-${n} סביבונים)`;
   };
 
   // ---------- הקלטות ----------
