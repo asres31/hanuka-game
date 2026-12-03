@@ -7,25 +7,27 @@
 <title>ציד הסביבונים - מנהלת</title>
 <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b2a6b;--gold:#ffc83d;--red:#ff3b3b;--green:#1fa85a;--bg:#f4f7ff}
+:root{--navy:#0b2a6b;--gold:#ffc83d;--red:#ff3b3b;--green:#1fa85a;--bg:#f4f7ff;--line:#dfe6f7}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--navy);font:16px/1.5 "Varela Round",system-ui,sans-serif;padding:0 max(4vw,14px) calc(30px + env(safe-area-inset-bottom,0px))}
+body{background:var(--bg);color:var(--navy);font:16px/1.5 "Varela Round",system-ui,sans-serif;padding:0 max(4vw,14px) calc(90px + env(safe-area-inset-bottom,0px))}
 button,input{font:inherit;border:0}
 button{cursor:pointer}
 header{margin:0 calc(-1*max(4vw,14px));padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,14px) 16px;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 h1{font-family:"Secular One",sans-serif;font-size:28px;color:var(--gold);flex:1}
 #status{font-family:"Secular One",sans-serif;font-size:20px}
 #clock{font-family:"Secular One",sans-serif;font-size:34px;color:var(--gold);font-variant-numeric:tabular-nums}
-.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.btn{padding:12px 20px;border-radius:14px;font-family:"Secular One",sans-serif;font-size:18px;background:#dfe6f7;color:var(--navy)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.btn{padding:12px 20px;border-radius:14px;font-family:"Secular One",sans-serif;font-size:18px;background:#dfe6f7;color:var(--navy);text-decoration:none;display:inline-block}
 .btn.go{background:var(--gold);box-shadow:0 4px 0 #b07800}
 .btn.stop{background:var(--red);color:#fff}
 .btn.ok{background:var(--green);color:#fff}
-.btn:disabled{opacity:.4}
-section{background:#fff;border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 2px 0 #dfe6f7}
-h2{font-family:"Secular One",sans-serif;font-size:22px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{color:#b00;font-size:15px;min-height:22px}
+section{background:#fff;border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 2px 0 var(--line)}
+h2{font-family:"Secular One",sans-serif;font-size:22px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .badge{background:var(--red);color:#fff;border-radius:999px;font-size:15px;padding:0 10px}
+.sub{font-size:16px;color:#667;font-family:"Varela Round",sans-serif}
 .empty{color:#778}
 .req{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef}
 .req:first-of-type{border-top:0}
@@ -39,43 +41,63 @@ th.num{text-align:center}
 .who{display:flex;align-items:center;gap:8px}
 .who .f{font-size:28px}
 .x{background:none;color:#99a;font-size:18px;padding:4px 8px}
-.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.room{border:2px solid #dfe6f7;border-radius:16px;padding:12px}
-.room label{font-size:14px;color:#667;display:block}
-.room input{width:100%;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #dfe6f7;margin:4px 0 10px}
-.sev{display:flex;align-items:center;gap:8px;font-size:16px;padding:4px 0}
-.sev svg{width:20px;height:23px;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.state{font-size:16px;padding:10px 14px;border-radius:12px;background:#eef3ff;margin:8px 0}
+.state.warn{background:#fff3d6}
+.state.good{background:#ddffe9}
+
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.room{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.room.fake{border-style:dashed;background:#fafbff}
+.rtop{display:flex;align-items:center;gap:8px}
+.rtop .num{font-family:"Secular One",sans-serif;background:var(--navy);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;white-space:nowrap}
+.rname{flex:1;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);min-width:0}
+.fakename{flex:1;font-family:"Secular One",sans-serif;font-size:18px;color:#778}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:40px;height:40px;border-radius:50%;background:#eef3ff;font-size:22px;font-family:"Secular One",sans-serif}
+.stepper b{font-family:"Secular One",sans-serif;font-size:22px;min-width:24px;text-align:center}
+.sev{display:flex;align-items:center;gap:6px;font-size:15px}
+.sev svg{width:18px;height:21px;flex:none}
 .sev.taken{color:#99a}
-a{color:var(--navy)}
-.qtools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.palette{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+
+#modal{position:fixed;inset:0;z-index:30;background:rgba(11,42,107,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;border-radius:24px;padding:22px;width:min(440px,100%);display:flex;flex-direction:column;gap:14px;text-align:center}
+.mbox h3{font-family:"Secular One",sans-serif;font-size:24px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice button{border-radius:18px;padding:18px 8px;font-family:"Secular One",sans-serif;font-size:20px;background:#eef3ff;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:6px}
+.choice button span{font-size:42px}
+.choice button small{font-family:"Varela Round",sans-serif;font-size:14px;color:#667}
+#mName{font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);text-align:center}
+.mrow{display:flex;justify-content:center;gap:10px}
+
+.palette{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
 .palette button{width:40px;height:40px;border-radius:10px;background:#eef3ff;font-size:22px;padding:0}
-.qc{border:2px solid #dfe6f7;border-radius:16px;padding:12px;margin-bottom:12px}
+.qc{border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
 .qc.bad{border-color:var(--red)}
 .qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .qh b{font-family:"Secular One",sans-serif;min-width:28px}
-.qq{flex:1;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #dfe6f7}
+.qq{flex:1;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);min-width:0}
 .ar{display:grid;grid-template-columns:auto 64px minmax(0,1fr);align-items:center;gap:8px;padding:4px 6px;border-radius:12px;margin-top:4px}
 .ar.ok{background:#ddffe9}
 .ar input[type=radio]{width:22px;height:22px;accent-color:var(--green)}
-.ai{font-size:28px;text-align:center;padding:4px;border-radius:10px;border:2px solid #dfe6f7;width:64px}
-.as{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #dfe6f7}
-.qwarn{color:var(--red);font-size:14px;margin-top:6px}
-details>summary{cursor:pointer;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary h2::after{content:" ▾";font-size:16px;color:#889}
-#confirmBox{position:fixed;z-index:20;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;background:#fff;color:var(--navy);font-size:18px;padding:14px 18px;border-radius:18px;box-shadow:0 8px 30px rgba(11,42,107,.3);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-#confirmBox[hidden]{display:none}
-.sev.decoy{color:#99a;font-size:15px}
-.rec{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef}
-.rec .t{flex:1;font-size:17px}
-.rec .t small{display:block;color:#889;font-size:14px}
-.rec .st{width:24px;text-align:center}
-.rb{width:44px;height:44px;border-radius:50%;background:#eef3ff;font-size:18px;flex:none}
+.ai{font-size:28px;text-align:center;padding:4px;border-radius:10px;border:2px solid var(--line);width:64px}
+.as{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);min-width:0}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.seg{display:inline-flex;background:#eef3ff;border-radius:999px;padding:3px}
+.seg button{border-radius:999px;padding:6px 14px;font-size:15px;background:none;color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+.rb{width:42px;height:42px;border-radius:50%;background:#eef3ff;font-size:17px;flex:none}
 .rb.rec-on{background:var(--red);color:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.6}}
 .rb:disabled{opacity:.3}
-#finale{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow-y:auto}
+.vnote{font-size:14px;color:#667}
+.qwarn{color:var(--red);font-size:14px;margin-top:6px}
+.rec{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef}
+.rec .t{flex:1;font-size:17px}
+
+#confirmBox{position:fixed;z-index:40;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;background:#fff;color:var(--navy);font-size:18px;padding:14px 18px;border-radius:18px;box-shadow:0 8px 30px rgba(11,42,107,.3);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+#finale{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow-y:auto;border-radius:0;margin:0;box-shadow:none}
 #finale h2{font-family:"Secular One",sans-serif;font-size:clamp(34px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 #b07800;display:block}
 #winners{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
 .win{display:flex;flex-direction:column;align-items:center}
@@ -100,10 +122,11 @@ details>summary h2::after{content:" ▾";font-size:16px;color:#889}
 <div class="ctrl">
   <button class="btn go" id="start">▶ התחלת משחק (16 דקות)</button>
   <button class="btn stop" id="stop">⏹ סיום עכשיו</button>
-  <button class="btn" id="newGame">🔄 משחק חדש</button>
-  <button class="btn" id="wipe">🗑️ מחיקת כל השחקנים</button>
+  <button class="btn" id="newGame">🔄 סיבוב חדש</button>
+  <button class="btn" id="fullReset">🧹 איפוס מלא</button>
 </div>
-<p class="empty" id="confirmBox" hidden><span id="confirmText"></span> <button class="btn stop" id="yes">כן</button> <button class="btn" id="no">ביטול</button></p>
+<p class="hint" id="startHint"></p>
+<div id="confirmBox" hidden><span id="confirmText"></span> <button class="btn stop" id="yes">כן</button> <button class="btn" id="no">ביטול</button></div>
 
 <section>
   <h2>בקשות הצטרפות <span class="badge" id="pendN" hidden></span></h2>
@@ -119,29 +142,52 @@ details>summary h2::after{content:" ▾";font-size:16px;color:#889}
 </section>
 
 <section>
-  <h2>חדרים וסביבונים</h2>
-  <p class="empty" style="margin-bottom:12px">כתבו את שם כל חדר, והחביאו בו את שני הסביבונים שלו. <a href="codes.html" target="_blank">לדף השלטים להדפסה</a></p>
+  <h2>🏠 חדרים וסביבונים <span class="sub" id="roomSum"></span></h2>
   <div class="rooms" id="rooms"></div>
+  <div class="tools">
+    <button class="btn" id="addRoom">➕ הוספת חדר</button>
+    <button class="btn go" id="define">⚙️ הגדר משחק</button>
+    <a class="btn" id="printLink" href="codes.html" target="_blank" hidden>🖨️ לדף השלטים להדפסה</a>
+  </div>
+  <div class="state" id="setupState"></div>
 </section>
 
 <section>
-  <details id="qDetails">
-    <summary><h2>❓ שאלות טריוויה <span id="qCount" style="font-size:16px;color:#667"></span></h2></summary>
-    <p class="empty" style="margin-bottom:10px">כותבים שאלה, בוחרים לכל תשובה אייקון (אימוג׳י) ומה מוקרא כשהיא נכונה, ומסמנים את התשובה הנכונה בעיגול. השינויים נשמרים לבד ומגיעים לשחקנים מיד. אם משנים נוסח של שאלה, ההקלטה שלה נמחקת וצריך להקליט מחדש.</p>
-    <div class="qtools"><button class="btn go" id="qAdd">➕ הוספת שאלה</button><button class="btn" id="qReset">↩️ חזרה לשאלות המקוריות</button></div>
-    <p class="empty" style="font-size:14px">אייקונים מוכנים: לוחצים על תיבת אייקון ואז על אחד מאלה</p>
-    <div class="palette" id="palette"></div>
-    <div id="qEdit"></div>
-    <button class="btn go" id="qAdd2">➕ הוספת שאלה</button>
-  </details>
+  <h2>❓ שאלות טריוויה <span class="sub" id="qCount"></span></h2>
+  <p class="empty" style="margin-bottom:6px">לכל שאלה: כותבים את השאלה, בוחרים 3 תשובות כאייקונים (אימוג׳י), מסמנים בעיגול את הנכונה, ובוחרים איך השאלה תושמע: 🎙️ הקלטה שלך או 🤖 הקראה אוטומטית. הכל נשמר לבד.</p>
+  <div class="tools">
+    <button class="btn go" id="qAdd">➕ הוספת שאלה</button>
+    <button class="btn" id="qSample">📦 הוספת 24 שאלות לדוגמה</button>
+  </div>
+  <p class="empty" style="font-size:14px">אייקונים מוכנים: לוחצים על תיבת אייקון ואז על אחד מאלה</p>
+  <div class="palette" id="palette"></div>
+  <div id="qEdit"></div>
+  <button class="btn go" id="qAdd2" hidden>➕ הוספת שאלה</button>
 </section>
 
 <section>
-  <h2>🎙️ הקלטות <span id="recCount" style="font-size:16px;color:#667"></span></h2>
-  <p class="empty" style="margin-bottom:8px">לוחצים ⏺, מקריאים לאט וברור, ולוחצים ⏹. מה שלא הוקלט, הטלפון יקריא בעצמו. כדאי להקליט ממקום שקט.</p>
-  <p class="msg" id="recWarn" hidden style="color:#b00;margin-bottom:8px"></p>
-  <div id="recs"></div>
+  <h2>💬 משפטי עידוד <span class="sub">(לא חובה, אם לא מקליטים יש הקראה אוטומטית)</span></h2>
+  <p class="hint" id="recWarn" hidden></p>
+  <div id="phrases"></div>
 </section>
+
+<div id="modal" hidden>
+  <div class="mbox" id="mStep1">
+    <h3>איזה חדר זה?</h3>
+    <div class="choice">
+      <button id="mReal"><span>🏠</span>חדר אמיתי<small>מחביאים בו סביבונים</small></button>
+      <button id="mFake"><span>🎭</span>חדר פקטיבי<small>שלט לבלבול, תמיד "קר"</small></button>
+    </div>
+    <button class="btn" id="mCancel1">ביטול</button>
+  </div>
+  <div class="mbox" id="mStep2" hidden>
+    <h3>🏠 חדר אמיתי</h3>
+    <input id="mName" maxlength="20" placeholder="שם החדר (למשל: הסלון)">
+    <p>כמה סביבונים מחביאים בחדר?</p>
+    <div class="stepper" style="justify-content:center"><button id="mMinus">−</button><b id="mCount">2</b><button id="mPlus">+</button></div>
+    <div class="mrow"><button class="btn go" id="mSave">שמירה</button><button class="btn" id="mCancel2">ביטול</button></div>
+  </div>
+</div>
 
 <section id="finale" hidden>
   <h2 id="winTitle">🏆 המנצח!</h2>
@@ -154,169 +200,47 @@ details>summary h2::after{content:" ▾";font-size:16px;color:#889}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=6"></script>
-<script src="shared.js?v=6"></script>
+<script src="firebase-config.js?v=7"></script>
+<script src="shared.js?v=7"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
   let fb, game = {}, players = {}, claims = {}, pendingAction = null;
-  const SEV_NAMES = G.CARD_NUM;
+  let recorder = null, recId = null, recTimer = null, finaleShownFor = null;
+  const rid = p => p + Math.random().toString(36).slice(2, 8);
 
-  function confirmDo(text, fn) {
-    pendingAction = fn; $("confirmText").textContent = text; $("confirmBox").hidden = false;
-  }
+  function confirmDo(text, fn) { pendingAction = fn; $("confirmText").textContent = text; $("confirmBox").hidden = false; }
   $("yes").onclick = () => { $("confirmBox").hidden = true; pendingAction && pendingAction(); };
   $("no").onclick = () => { $("confirmBox").hidden = true; };
 
   const running = () => game.state === "running" && fb && game.endsAt > fb.now();
 
+  // ---------- ראש המסך והתחלה ----------
+  function startProblem() {
+    const st = getSetup(game);
+    if (!st.rooms.some(r => !r.fake)) return "כדי להתחיל: מוסיפים לפחות חדר אמיתי אחד.";
+    if (!st.definedAt) return "כדי להתחיל: לוחצים על ⚙️ הגדר משחק ומדפיסים את השלטים.";
+    if (st.dirty) return "שיניתם חדרים: לוחצים שוב על ⚙️ הגדר משחק ומדפיסים מחדש.";
+    if (!getQuestions(game).length) return "כדי להתחיל: מוסיפים לפחות שאלה אחת.";
+    return "";
+  }
   function renderTop() {
     if (!fb) return;
     const r = running();
     const left = r ? game.endsAt - fb.now() : G.MINUTES * 60000;
     $("clock").textContent = fmtTime(game.state === "running" && !r ? 0 : left);
     $("status").textContent = r ? "🟢 המשחק רץ" : game.state === "running" ? "🏁 המשחק נגמר" : "⏳ ממתינים להתחלה";
-    $("start").disabled = game.state === "running";
+    const prob = game.state === "running" ? "" : startProblem();
+    $("start").disabled = game.state === "running" || !!prob;
+    $("startHint").textContent = prob;
     $("stop").disabled = !r;
     const ended = game.state === "running" && !r;
     if (ended && finaleShownFor !== game.endsAt && showFinale()) finaleShownFor = game.endsAt;
     if (!ended) $("finale").hidden = true;
   }
-  let finaleShownFor = null;
-  function showFinale() {
-    const ok = Object.values(players).filter(p => p.status === "approved");
-    if (!ok.length) return false;
-    const score = p => (p.correct || 0) * 100 + (p.found || 0);
-    const best = Math.max(...ok.map(score));
-    const win = ok.filter(p => score(p) === best);
-    $("winTitle").textContent = win.length > 1 ? "🏆 המנצחים!" : "🏆 המנצח!";
-    $("winners").innerHTML = win.map(p => `<div class="win"><span class="f">${E(p.avatar)}</span>
-      <span class="n">${E(p.name)}</span><span class="s">✅ ${p.correct || 0} תשובות נכונות · 🔍 ${p.found || 0} סביבונים</span></div>`).join("");
-    $("everyone").innerHTML = ok.map(p => `<span>${E(p.avatar)} ${E(p.name)}</span>`).join("");
-    $("finale").hidden = false;
-    return true;
-  }
-  $("closeFinale").onclick = () => { $("finale").hidden = true; };
-
-
-  // ---------- עריכת שאלות ----------
-  const PAL = "🍩 🕎 🕯️ 🔥 🪙 🫒 🫙 🍓 🥔 🍫 🧀 🍉 🍦 🍕 ❄️ ☀️ 🌙 🌈 🎁 🎶 🛡️ 👑 ⭐ 🏛️ 🪟 🧸 🎭 🍎 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟".split(" ");
-  $("palette").innerHTML = PAL.map(x => `<button type="button" data-pal="${x}">${x}</button>`).join("");
-  let qs = [], lastQJson = "", lastIcon = null;
-  const normQ = q => ({id: q.id, q: q.q || "", a: [0, 1, 2].map(j => ({i: (q.a && q.a[j] && q.a[j].i) || "", s: (q.a && q.a[j] && q.a[j].s) || ""}))});
-  const qOk = q => q.q.trim() && q.a.every(a => a.i.trim());
-  function loadQs() {
-    const src = game.questions ? Object.values(game.questions).sort((a, b) => (a.order || 0) - (b.order || 0)) : QUESTIONS;
-    const next = src.map(normQ), j = JSON.stringify(next);
-    if (j === lastQJson) return;
-    lastQJson = j; qs = next;
-    if (!$("qEdit").contains(document.activeElement)) renderQs();
-  }
-  function saveQs() {
-    const obj = {};
-    qs.forEach((q, i) => { obj[q.id] = {...normQ(q), order: i}; });
-    lastQJson = JSON.stringify(qs.map(normQ));
-    $("qCount").textContent = `(${qs.filter(qOk).length})`;
-    return fb.db.ref("game/questions").set(obj);
-  }
-  function renderQs() {
-    $("qCount").textContent = `(${qs.filter(qOk).length})`;
-    $("qEdit").innerHTML = qs.map((q, n) => `<div class="qc ${qOk(q) ? "" : "bad"}" data-qid="${E(q.id)}">
-      <div class="qh"><b>${n + 1}</b><input class="qq" data-f="q" value="${E(q.q)}" placeholder="כתבו כאן את השאלה"><button class="x" data-qdel="${E(q.id)}" aria-label="מחיקת שאלה">🗑</button></div>
-      ${q.a.map((a, j) => `<label class="ar ${j === 0 ? "ok" : ""}"><input type="radio" name="c-${E(q.id)}" data-correct="${j}" ${j === 0 ? "checked" : ""} aria-label="תשובה נכונה">
-        <input class="ai" data-f="i" data-j="${j}" value="${E(a.i)}" placeholder="🙂">
-        <input class="as" data-f="s" data-j="${j}" value="${E(a.s)}" placeholder="${j === 0 ? "מה מוקרא (למשל: סופגנייה)" : "שם התשובה"}"></label>`).join("")}
-      ${qOk(q) ? "" : '<p class="qwarn">שאלה לא שלמה, לא תופיע במשחק עד שימלאו שאלה ו-3 אייקונים</p>'}
-    </div>`).join("");
-  }
-  const findQ = el => { const c = el.closest(".qc"); return c && qs.find(q => q.id === c.dataset.qid); };
-  $("qEdit").addEventListener("focusin", e => { if (e.target.classList.contains("ai")) lastIcon = e.target; });
-  $("qEdit").addEventListener("change", e => {
-    const t = e.target, q = findQ(t); if (!q || !fb) return;
-    if (t.dataset.correct) {
-      const j = +t.dataset.correct; const [c] = q.a.splice(j, 1); q.a.unshift(c);
-      saveQs(); renderQs(); return;
-    }
-    if (t.dataset.f === "q") {
-      if (q.q !== t.value.trim() && game.audio && game.audio[q.id]) fb.db.ref("game/audio/" + q.id).remove();
-      q.q = t.value.trim();
-    } else q.a[+t.dataset.j][t.dataset.f] = t.value.trim();
-    t.closest(".qc").classList.toggle("bad", !qOk(q));
-    saveQs();
-  });
-  $("qEdit").addEventListener("click", e => {
-    const b = e.target.closest("[data-qdel]"); if (!b) return;
-    confirmDo("למחוק את השאלה?", () => {
-      qs = qs.filter(q => q.id !== b.dataset.qdel);
-      fb.db.ref("game/audio/" + b.dataset.qdel).remove();
-      saveQs(); renderQs();
-    });
-  });
-  $("palette").addEventListener("click", e => {
-    const b = e.target.closest("[data-pal]"); if (!b || !lastIcon || !document.body.contains(lastIcon)) return;
-    lastIcon.value = b.dataset.pal; lastIcon.dispatchEvent(new Event("change", {bubbles: true})); lastIcon.focus();
-  });
-  const addQ = () => {
-    if (!fb) return;
-    const id = "q" + Date.now().toString(36);
-    qs.push({id, q: "", a: [{i: "", s: ""}, {i: "", s: ""}, {i: "", s: ""}]});
-    saveQs(); renderQs();
-    const inp = $("qEdit").querySelector(`[data-qid="${id}"] .qq`); if (inp) { inp.scrollIntoView({block: "center"}); inp.focus(); }
-  };
-  $("qAdd").onclick = $("qAdd2").onclick = addQ;
-  $("qReset").onclick = () => confirmDo("לחזור ל-24 השאלות המקוריות? שאלות שהוספתם יימחקו.", () => {
-    fb.db.ref("game/questions").remove(); lastQJson = ""; qs = QUESTIONS.map(normQ); renderQs();
-  });
-
-  // ---------- הקלטות ----------
-  const clips = () => [...getQuestions(game).map(q => ({id: q.id, t: q.q, hint: "תשובה: " + (q.a[0].s || q.a[0].i)})), ...PHRASES];
-  let recorder = null, recId = null, recTimer = null;
-  const mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
-  if (!window.MediaRecorder) { $("recWarn").hidden = false; $("recWarn").textContent = "הדפדפן הזה לא תומך בהקלטה. נסו בספארי או בכרום."; }
-  else if (!mime.startsWith("audio/mp4")) { $("recWarn").hidden = false; $("recWarn").textContent = "שימו לב: בדפדפן הזה ההקלטה עלולה לא להישמע באייפונים ישנים. הכי בטוח להקליט מאייפון או מספארי."; }
-
-  function renderRecs() {
-    const rec = game.audio || {};
-    const CLIPS = clips();
-    $("recCount").textContent = `(${CLIPS.filter(c => rec[c.id]).length} מתוך ${CLIPS.length})`;
-    $("recs").innerHTML = CLIPS.map(c => `<div class="rec">
-      <span class="st">${rec[c.id] ? "✅" : "⚪"}</span>
-      <span class="t">${E(c.t)}${c.hint ? `<small>${E(c.hint)}</small>` : ""}</span>
-      <button class="rb ${recId === c.id ? "rec-on" : ""}" data-rec="${c.id}" aria-label="הקלטה">${recId === c.id ? "⏹" : "⏺"}</button>
-      <button class="rb" data-play="${c.id}" ${rec[c.id] ? "" : "disabled"} aria-label="השמעה">▶</button>
-      <button class="rb" data-delrec="${c.id}" ${rec[c.id] ? "" : "disabled"} aria-label="מחיקה">🗑</button></div>`).join("");
-  }
-
-  async function startRec(id) {
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
-    catch (e) { $("recWarn").hidden = false; $("recWarn").textContent = "אין גישה למיקרופון. צריך לאשר בדפדפן ולנסות שוב."; return; }
-    const chunks = [];
-    recorder = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
-    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-    recorder.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(chunks, {type: recorder.mimeType || mime});
-      const r = new FileReader();
-      r.onload = () => fb.db.ref("game/audio/" + id).set(r.result);
-      r.readAsDataURL(blob);
-      recorder = null; recId = null; clearTimeout(recTimer); renderRecs();
-    };
-    recorder.start(); recId = id; renderRecs();
-    recTimer = setTimeout(() => recorder && recorder.stop(), 15000);
-  }
-
-  $("recs").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || !fb) return;
-    if (b.dataset.rec) {
-      if (recorder) { const same = recId === b.dataset.rec; recorder.stop(); if (same) return; }
-      startRec(b.dataset.rec);
-    }
-    if (b.dataset.play) { window.RECORDINGS = game.audio || {}; playClip(b.dataset.play, ""); }
-    if (b.dataset.delrec) confirmDo("למחוק את ההקלטה?", () => fb.db.ref("game/audio/" + b.dataset.delrec).remove());
-  });
   setInterval(renderTop, 500);
 
+  // ---------- שחקנים ----------
   function renderPlayers() {
     const all = Object.entries(players);
     const pend = all.filter(([, p]) => p.status === "pending");
@@ -333,49 +257,245 @@ details>summary h2::after{content:" ▾";font-size:16px;color:#889}
       <td><button class="x" data-del="${E(id)}" aria-label="הסרה">✕</button></td></tr>`).join("")
       : '<tr><td colspan="4" class="empty">עוד אין שחקנים מאושרים</td></tr>';
   }
-  document.body.addEventListener("click", e => {
-    const t = e.target.closest("button"); if (!t || !fb) return;
-    if (t.dataset.ok) fb.db.ref(`players/${t.dataset.ok}/status`).set("approved");
-    if (t.dataset.no) fb.db.ref(`players/${t.dataset.no}/status`).set("rejected");
-    if (t.dataset.del) confirmDo("להסיר את השחקן?", () => fb.db.ref("players/" + t.dataset.del).remove());
+
+  // ---------- חדרים ----------
+  const markDirty = () => { if (getSetup(game).definedAt) fb.db.ref("game/setup/dirty").set(true); };
+  function renderRooms() {
+    const st = getSetup(game), focused = document.activeElement && document.activeElement.dataset.rname;
+    const real = st.rooms.filter(r => !r.fake), total = real.reduce((n, r) => n + (r.count || 0), 0);
+    $("roomSum").textContent = st.rooms.length ? `(${real.length} אמיתיים, ${st.rooms.length - real.length} פקטיביים, ${total} סביבונים)` : "";
+    const s = $("setupState");
+    $("printLink").hidden = !st.definedAt;
+    if (!st.definedAt) { s.className = "state"; s.textContent = "אחרי שמוסיפים את כל החדרים, לוחצים על ⚙️ הגדר משחק, ואז נוצרים קודי ה-QR להדפסה."; }
+    else if (st.dirty) { s.className = "state warn"; s.textContent = "⚠️ שיניתם חדרים אחרי ההגדרה. לוחצים שוב על ⚙️ הגדר משחק ומדפיסים מחדש (הקודים מתחלפים)."; }
+    else { s.className = "state good"; s.textContent = `✅ המשחק מוגדר: ${st.rooms.length} שלטי חדרים ו-${Object.keys(st.cards).length} כרטיסי סביבון מוכנים להדפסה.`; }
+    if (focused) return;
+    $("rooms").innerHTML = st.rooms.length ? st.rooms.map(r => {
+      const cards = Object.entries(st.cards).filter(([, c]) => c.room === r.id).sort(([, a], [, b]) => a.num - b.num);
+      return `<div class="room ${r.fake ? "fake" : ""}">
+        <div class="rtop"><span class="num">שלט ${r.num}</span>
+          ${r.fake ? '<span class="fakename">🎭 חדר פקטיבי</span>' : `<input class="rname" data-rname="${E(r.id)}" value="${E(r.name || "")}" maxlength="20" placeholder="שם החדר">`}
+          <button class="x" data-rdel="${E(r.id)}" aria-label="מחיקת חדר">🗑</button></div>
+        ${r.fake ? '<span class="empty" style="font-size:14px">מי שסורק את השלט הזה יקבל "קר"</span>' : `<div class="stepper"><span>סביבונים:</span>
+          <button data-rstep="${E(r.id)}" data-d="-1" aria-label="פחות">−</button><b>${r.count || 0}</b><button data-rstep="${E(r.id)}" data-d="1" aria-label="יותר">+</button></div>`}
+        ${!st.dirty ? cards.map(([sid, c]) => {
+          const cl = claims[sid], p = cl && players[cl.by];
+          return `<div class="sev ${cl ? "taken" : ""}">${G.SEVIVON_SVG}<span>סביבון ${c.num}: ${cl ? `נמצא ע״י ${p ? E(p.avatar + " " + p.name) : "שחקן"}` : "עוד מוחבא"}</span></div>`;
+        }).join("") : ""}
+      </div>`;
+    }).join("") : '<p class="empty">עוד אין חדרים. לוחצים על ➕ הוספת חדר.</p>';
+  }
+  $("rooms").addEventListener("change", e => {
+    const id = e.target.dataset.rname; if (!id || !fb) return;
+    fb.db.ref(`game/setup/rooms/${id}/name`).set(e.target.value.trim() || "חדר");
+  });
+  $("rooms").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !fb) return;
+    if (b.dataset.rstep) {
+      const r = getSetup(game).roomById[b.dataset.rstep]; if (!r) return;
+      const n = Math.max(1, Math.min(10, (r.count || 0) + +b.dataset.d));
+      if (n !== r.count) { fb.db.ref(`game/setup/rooms/${r.id}/count`).set(n); markDirty(); }
+    }
+    if (b.dataset.rdel) confirmDo("למחוק את החדר?", () => { fb.db.ref("game/setup/rooms/" + b.dataset.rdel).remove(); markDirty(); });
   });
 
-  function renderRooms() {
-    const box = $("rooms");
-    const focused = document.activeElement && document.activeElement.dataset.room;
-    G.ROOMS.forEach((r, i) => {
-      let el = box.querySelector(`[data-box="${r}"]`);
-      if (!el) {
-        el = document.createElement("div"); el.className = "room"; el.dataset.box = r;
-        el.innerHTML = `<label>שם חדר ${i + 1}</label><input data-room="${r}" maxlength="20"><div class="list"></div>`;
-        el.querySelector("input").onchange = ev => fb.db.ref("game/rooms/" + r).set(ev.target.value.trim() || G.DEFAULT_ROOM_NAMES[r]);
-        box.append(el);
-      }
-      const inp = el.querySelector("input");
-      if (focused !== r) inp.value = (game.rooms && game.rooms[r]) || G.DEFAULT_ROOM_NAMES[r];
-      el.querySelector(".list").innerHTML = Object.keys(G.SEVIVONS).filter(s => G.SEVIVONS[s] === r).map(s => {
-        const c = claims[s], p = c && players[c.by];
-        return `<div class="sev ${c ? "taken" : ""}">${G.SEVIVON_SVG}<span>סביבון ${SEV_NAMES[s]}: ${c ? `נמצא ע״י ${p ? E(p.avatar + " " + p.name) : "שחקן"}` : "עוד מוחבא"}</span></div>`;
-      }).join("") + `<div class="sev decoy">🙈 <span>מזויפים: ${Object.keys(G.DECOYS).filter(s => G.DECOYS[s] === r).map(s => SEV_NAMES[s]).join(", ")}</span></div>`;
-    });
-  }
+  // חלון הוספת חדר
+  let mCount = 2;
+  const openModal = () => { $("mStep1").hidden = false; $("mStep2").hidden = true; $("modal").hidden = false; };
+  const closeModal = () => { $("modal").hidden = true; };
+  const addRoom = room => {
+    const st = getSetup(game), order = st.rooms.length ? Math.max(...st.rooms.map(r => r.order || 0)) + 1 : 1;
+    fb.db.ref("game/setup/rooms/" + rid("r")).set({...room, order}); markDirty(); closeModal();
+  };
+  $("addRoom").onclick = () => fb && openModal();
+  $("mCancel1").onclick = $("mCancel2").onclick = closeModal;
+  $("mFake").onclick = () => addRoom({name: "חדר פקטיבי", fake: true, count: 0});
+  $("mReal").onclick = () => { mCount = 2; $("mCount").textContent = mCount; $("mName").value = ""; $("mStep1").hidden = true; $("mStep2").hidden = false; $("mName").focus(); };
+  $("mMinus").onclick = () => { mCount = Math.max(1, mCount - 1); $("mCount").textContent = mCount; };
+  $("mPlus").onclick = () => { mCount = Math.min(10, mCount + 1); $("mCount").textContent = mCount; };
+  $("mSave").onclick = () => {
+    const name = $("mName").value.trim();
+    if (!name) { $("mName").placeholder = "צריך לכתוב שם לחדר"; $("mName").focus(); return; }
+    addRoom({name, fake: false, count: mCount});
+  };
 
+  // הגדר משחק: יוצר כרטיסי סביבון עם קודים חדשים
+  $("define").onclick = () => {
+    if (!fb) return;
+    const st = getSetup(game), real = st.rooms.filter(r => !r.fake && r.count > 0);
+    if (!real.length) { $("setupState").className = "state warn"; $("setupState").textContent = "צריך לפחות חדר אמיתי אחד עם סביבונים."; return; }
+    if (running()) { $("setupState").className = "state warn"; $("setupState").textContent = "אי אפשר להגדיר מחדש באמצע משחק."; return; }
+    const go = async () => {
+      const ids = []; real.forEach(r => { for (let i = 0; i < r.count; i++) ids.push({id: rid("c"), room: r.id}); });
+      const nums = ids.map((_, i) => i + 1).sort(() => Math.random() - .5);
+      const cards = {}; ids.forEach((c, i) => { cards[c.id] = {room: c.room, num: nums[i]}; });
+      await fb.db.ref().update({"game/setup/cards": cards, "game/setup/definedAt": fb.now(), "game/setup/dirty": false, sevivons: null});
+    };
+    if (st.definedAt) confirmDo("להגדיר מחדש? כל הקודים יתחלפו וצריך להדפיס שוב.", go); else go();
+  };
+
+  // ---------- שאלות ----------
+  const PAL = "🍩 🕎 🕯️ 🔥 🪙 🫒 🫙 🍓 🥔 🍫 🧀 🍉 🍦 🍕 ❄️ ☀️ 🌙 🌈 🎁 🎶 🛡️ 👑 ⭐ 🏛️ 🪟 🧸 🎭 🍎 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟".split(" ");
+  $("palette").innerHTML = PAL.map(x => `<button type="button" data-pal="${x}">${x}</button>`).join("");
+  let qs = [], lastQJson = "", lastIcon = null;
+  const normQ = q => ({id: q.id, q: q.q || "", voice: q.voice === "rec" ? "rec" : "auto",
+    a: [0, 1, 2].map(j => ({i: (q.a && q.a[j] && q.a[j].i) || "", s: (q.a && q.a[j] && q.a[j].s) || ""}))});
+  const qOk = q => q.q.trim() && q.a.every(a => a.i.trim());
+  const qSig = list => JSON.stringify(list) + Object.keys(game.audio || {}).join();
+  function loadQs(force) {
+    const src = game.questions ? Object.values(game.questions).sort((a, b) => (a.order || 0) - (b.order || 0)) : [];
+    const next = src.map(normQ), j = qSig(next);
+    if (j === lastQJson && !force) return;
+    lastQJson = j; qs = next;
+    if (force || !$("qEdit").contains(document.activeElement)) renderQs();
+  }
+  function saveQs() {
+    const obj = {};
+    qs.forEach((q, i) => { obj[q.id] = {...normQ(q), order: i}; });
+    lastQJson = qSig(qs.map(normQ));
+    $("qCount").textContent = `(${qs.filter(qOk).length} שאלות מוכנות)`;
+    return fb.db.ref("game/questions").set(qs.length ? obj : null);
+  }
+  function voiceRow(q) {
+    const has = game.audio && game.audio[q.id];
+    const seg = `<span class="seg"><button data-voice="rec" class="${q.voice === "rec" ? "on" : ""}">🎙️ הקלטה שלי</button><button data-voice="auto" class="${q.voice === "auto" ? "on" : ""}">🤖 הקראה אוטומטית</button></span>`;
+    if (q.voice === "auto") return `${seg}<button class="rb" data-tts="${E(q.id)}" aria-label="לשמוע">🔊</button>`;
+    return `${seg}<button class="rb ${recId === q.id ? "rec-on" : ""}" data-rec="${E(q.id)}" aria-label="הקלטה">${recId === q.id ? "⏹" : "⏺"}</button>
+      <button class="rb" data-play="${E(q.id)}" ${has ? "" : "disabled"} aria-label="השמעה">▶</button>
+      <button class="rb" data-delrec="${E(q.id)}" ${has ? "" : "disabled"} aria-label="מחיקת הקלטה">🗑</button>
+      <span class="vnote">${recId === q.id ? "מקליטים... לחצו ⏹ בסוף" : has ? "✅ הוקלט" : "עוד לא הוקלט (עד אז תהיה הקראה אוטומטית)"}</span>`;
+  }
+  function renderQs() {
+    $("qCount").textContent = qs.length ? `(${qs.filter(qOk).length} שאלות מוכנות)` : "";
+    $("qAdd2").hidden = qs.length < 3;
+    $("qEdit").innerHTML = qs.length ? qs.map((q, n) => `<div class="qc ${qOk(q) ? "" : "bad"}" data-qid="${E(q.id)}">
+      <div class="qh"><b>${n + 1}</b><input class="qq" data-f="q" value="${E(q.q)}" placeholder="כתבו כאן את השאלה"><button class="x" data-qdel="${E(q.id)}" aria-label="מחיקת שאלה">🗑</button></div>
+      ${q.a.map((a, j) => `<label class="ar ${j === 0 ? "ok" : ""}"><input type="radio" name="c-${E(q.id)}" data-correct="${j}" ${j === 0 ? "checked" : ""} aria-label="תשובה נכונה">
+        <input class="ai" data-f="i" data-j="${j}" value="${E(a.i)}" placeholder="🙂">
+        <input class="as" data-f="s" data-j="${j}" value="${E(a.s)}" placeholder="${j === 0 ? "מה מוקרא (למשל: סופגנייה)" : "שם התשובה"}"></label>`).join("")}
+      <div class="voice">${voiceRow(q)}</div>
+      ${qOk(q) ? "" : '<p class="qwarn">שאלה לא שלמה: היא לא תופיע במשחק עד שימלאו שאלה ו-3 אייקונים</p>'}
+    </div>`).join("") : '<p class="empty">עוד אין שאלות. מוסיפים שאלה, או לוחצים על 📦 כדי להתחיל משאלות לדוגמה.</p>';
+  }
+  const findQ = el => { const c = el.closest(".qc"); return c && qs.find(q => q.id === c.dataset.qid); };
+  $("qEdit").addEventListener("focusin", e => { if (e.target.classList.contains("ai")) lastIcon = e.target; });
+  $("qEdit").addEventListener("change", e => {
+    const t = e.target, q = findQ(t); if (!q || !fb) return;
+    if (t.dataset.correct) { const [c] = q.a.splice(+t.dataset.correct, 1); q.a.unshift(c); saveQs(); renderQs(); return; }
+    if (t.dataset.f === "q") {
+      if (q.q !== t.value.trim() && game.audio && game.audio[q.id]) fb.db.ref("game/audio/" + q.id).remove();
+      q.q = t.value.trim();
+    } else if (t.dataset.f) q.a[+t.dataset.j][t.dataset.f] = t.value.trim();
+    t.closest(".qc").classList.toggle("bad", !qOk(q));
+    saveQs();
+  });
+  $("qEdit").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !fb) return;
+    const q = findQ(b);
+    if (b.dataset.voice && q) { q.voice = b.dataset.voice; saveQs(); renderQs(); }
+    if (b.dataset.tts && q) { stopClip(); speakHe(q.q || "אין עדיין שאלה"); }
+    if (b.dataset.qdel) confirmDo("למחוק את השאלה?", () => {
+      qs = qs.filter(x => x.id !== b.dataset.qdel);
+      fb.db.ref("game/audio/" + b.dataset.qdel).remove();
+      saveQs(); renderQs();
+    });
+  });
+  $("palette").addEventListener("click", e => {
+    const b = e.target.closest("[data-pal]"); if (!b || !lastIcon || !document.body.contains(lastIcon)) return;
+    lastIcon.value = b.dataset.pal; lastIcon.dispatchEvent(new Event("change", {bubbles: true})); lastIcon.focus();
+  });
+  const addQ = () => {
+    if (!fb) return;
+    const id = rid("q");
+    qs.push(normQ({id, voice: "auto"}));
+    saveQs(); renderQs();
+    const inp = $("qEdit").querySelector(`[data-qid="${id}"] .qq`); if (inp) { inp.scrollIntoView({block: "center"}); inp.focus(); }
+  };
+  $("qAdd").onclick = $("qAdd2").onclick = addQ;
+  $("qSample").onclick = () => {
+    if (!fb) return;
+    const have = new Set(qs.map(q => q.id));
+    QUESTIONS.filter(q => !have.has(q.id)).forEach(q => qs.push(normQ({...q, voice: "auto"})));
+    saveQs(); renderQs();
+  };
+
+  // ---------- הקלטות ----------
+  const mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  if (!window.MediaRecorder) { $("recWarn").hidden = false; $("recWarn").textContent = "הדפדפן הזה לא תומך בהקלטה. נסו בספארי או בכרום."; }
+  else if (!mime.startsWith("audio/mp4")) { $("recWarn").hidden = false; $("recWarn").textContent = "שימו לב: הקלטות מהדפדפן הזה עלולות לא להישמע באייפונים ישנים. הכי בטוח להקליט מאייפון או מספארי."; }
+  function renderPhrases() {
+    const rec = game.audio || {};
+    $("phrases").innerHTML = PHRASES.map(c => `<div class="rec"><span>${rec[c.id] ? "✅" : "⚪"}</span><span class="t">${E(c.t)}</span>
+      <button class="rb ${recId === c.id ? "rec-on" : ""}" data-rec="${c.id}" aria-label="הקלטה">${recId === c.id ? "⏹" : "⏺"}</button>
+      <button class="rb" data-play="${c.id}" ${rec[c.id] ? "" : "disabled"} aria-label="השמעה">▶</button>
+      <button class="rb" data-delrec="${c.id}" ${rec[c.id] ? "" : "disabled"} aria-label="מחיקה">🗑</button></div>`).join("");
+  }
+  const refreshRec = () => { renderPhrases(); loadQs(true); };
+  async function startRec(id) {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+    catch (e) { $("recWarn").hidden = false; $("recWarn").textContent = "אין גישה למיקרופון. צריך לאשר בדפדפן ולנסות שוב."; return; }
+    const chunks = [];
+    recorder = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, {type: recorder.mimeType || mime});
+      const r = new FileReader();
+      r.onload = () => fb.db.ref("game/audio/" + id).set(r.result);
+      r.readAsDataURL(blob);
+      recorder = null; recId = null; clearTimeout(recTimer); refreshRec();
+    };
+    recorder.start(); recId = id; refreshRec();
+    recTimer = setTimeout(() => recorder && recorder.stop(), 15000);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !fb) return;
+    if (b.dataset.ok) fb.db.ref(`players/${b.dataset.ok}/status`).set("approved");
+    if (b.dataset.no) fb.db.ref(`players/${b.dataset.no}/status`).set("rejected");
+    if (b.dataset.del) confirmDo("להסיר את השחקן?", () => fb.db.ref("players/" + b.dataset.del).remove());
+    if (b.dataset.rec) {
+      if (recorder) { const same = recId === b.dataset.rec; recorder.stop(); if (same) return; }
+      startRec(b.dataset.rec);
+    }
+    if (b.dataset.play) { window.RECORDINGS = game.audio || {}; playClip(b.dataset.play, ""); }
+    if (b.dataset.delrec) confirmDo("למחוק את ההקלטה?", () => fb.db.ref("game/audio/" + b.dataset.delrec).remove());
+  });
+
+  // ---------- כפתורי משחק ----------
   $("start").onclick = () => confirmDo("להתחיל את המשחק לכל השחקנים?", async () => {
     await fb.db.ref("sevivons").remove();
     await fb.db.ref("game").update({state: "running", endsAt: fb.now() + G.MINUTES * 60000});
   });
   $("stop").onclick = () => confirmDo("לסיים את המשחק עכשיו?", () => fb.db.ref("game/endsAt").set(fb.now()));
-  $("newGame").onclick = () => confirmDo("להתחיל משחק חדש? הניקוד והסביבונים יתאפסו, השחקנים יישארו.", async () => {
+  $("newGame").onclick = () => confirmDo("סיבוב חדש? הניקוד מתאפס, השחקנים, החדרים והשאלות נשארים.", async () => {
     const upd = {"game/state": "lobby", "game/endsAt": null, sevivons: null};
     Object.keys(players).forEach(id => { upd[`players/${id}/found`] = 0; upd[`players/${id}/correct`] = 0; upd[`players/${id}/asked`] = null; });
     await fb.db.ref().update(upd);
   });
-  $("wipe").onclick = () => confirmDo("למחוק את כל השחקנים? הם יצטרכו להירשם מחדש.", () =>
-    fb.db.ref().update({players: null, sevivons: null, "game/state": "lobby", "game/endsAt": null}));
+  $("fullReset").onclick = () => confirmDo("איפוס מלא? נמחקים הכל: חדרים, שאלות, הקלטות, שחקנים וניקוד. אי אפשר לבטל.", () =>
+    fb.db.ref().update({game: null, players: null, sevivons: null}));
 
+  // ---------- מסך סיום ----------
+  function showFinale() {
+    const ok = Object.values(players).filter(p => p.status === "approved");
+    if (!ok.length) return false;
+    const score = p => (p.correct || 0) * 100 + (p.found || 0);
+    const best = Math.max(...ok.map(score));
+    const win = ok.filter(p => score(p) === best);
+    $("winTitle").textContent = win.length > 1 ? "🏆 המנצחים!" : "🏆 המנצח!";
+    $("winners").innerHTML = win.map(p => `<div class="win"><span class="f">${E(p.avatar)}</span>
+      <span class="n">${E(p.name)}</span><span class="s">✅ ${p.correct || 0} תשובות נכונות · 🔍 ${p.found || 0} סביבונים</span></div>`).join("");
+    $("everyone").innerHTML = ok.map(p => `<span>${E(p.avatar)} ${E(p.name)}</span>`).join("");
+    $("finale").hidden = false;
+    return true;
+  }
+  $("closeFinale").onclick = () => { $("finale").hidden = true; };
+
+  // ---------- התחברות ----------
   connectFirebase().then(f => {
     fb = f;
-    fb.db.ref("game").on("value", s => { game = s.val() || {}; renderTop(); renderRooms(); renderRecs(); loadQs(); });
+    fb.db.ref("game").on("value", s => { game = s.val() || {}; renderTop(); renderRooms(); renderPhrases(); loadQs(); });
     fb.db.ref("players").on("value", s => { players = s.val() || {}; renderPlayers(); renderRooms(); });
     fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; renderRooms(); });
   }).catch(e => {

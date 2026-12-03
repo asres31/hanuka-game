@@ -7,9 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
 body{font-family:"Varela Round",sans-serif;background:#f4f7ff;color:#0b2a6b;padding:24px}
 h1{font-family:"Secular One",sans-serif;font-size:36px;margin-bottom:6px}
-.note{margin-bottom:12px;font-size:17px;max-width:700px}
+.note{margin-bottom:12px;font-size:17px;max-width:760px;line-height:1.5}
+.legend{background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:12px;max-width:760px}
+.legend li{margin-inline-start:20px;font-size:17px}
 h2{font-family:"Secular One",sans-serif;margin:24px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
 .card{background:#fff;border-radius:20px;padding:16px;text-align:center;border:5px solid #0b2a6b;break-inside:avoid}
@@ -19,28 +22,51 @@ h2{font-family:"Secular One",sans-serif;margin:24px 0 12px}
 .card small{display:block;font-size:15px}
 .line{border-bottom:2px dotted #0b2a6b;height:30px;margin:4px 12px 0}
 .pb{break-before:page}
-@media print{body{background:#fff;padding:0}.note{display:none}}
+.btn{font:inherit;font-family:"Secular One",sans-serif;font-size:18px;border:0;border-radius:14px;padding:12px 22px;background:#ffc83d;color:#0b2a6b;cursor:pointer;margin-bottom:16px}
+@media print{body{background:#fff;padding:0}.noprint{display:none!important}}
 </style>
 </head>
 <body>
 <h1>שלטים וסביבונים</h1>
-<p class="note">מדפיסים את הדף. שלט חדר מדביקים בכניסה לחדר (וכותבים עליו את שם החדר כמו במסך המנהלת). כל סביבון מחביאים בחדר שכתוב עליו. אפשר גם לבדוק בלי להדפיס: מכוונים את הטלפון לקודים שעל מסך המחשב.</p>
-<h2>שלטי חדרים</h2>
-<div class="grid" id="rooms"></div>
-<h2 class="pb">כרטיסי סביבון (להחביא)</h2>
-<p class="note">8 מהכרטיסים אמיתיים ו-8 מזויפים, והם נראים בדיוק אותו דבר. רק במסך המנהלת רואים מי אמיתי. מחביאים כל כרטיס בחדר שכתוב עליו.</p>
-<div class="grid" id="sevs"></div>
+<p class="note" id="msg">טוען...</p>
+<div class="noprint" id="help" hidden>
+  <p class="note">מדפיסים את הדף (במחשב: ⌘P). את הרשימה הזו לא מדפיסים, היא רק בשבילך. על השלטים כתוב רק מספר, כדי שהילדים לא ידעו איזה חדר פקטיבי.</p>
+  <div class="legend"><b>איזה שלט לאן:</b><ul id="legend"></ul></div>
+  <button class="btn" onclick="window.print()">🖨️ הדפסה</button>
+</div>
+<div id="content" hidden>
+  <h2>שלטי חדרים (מדביקים בכניסה לחדר)</h2>
+  <div class="grid" id="rooms"></div>
+  <h2 class="pb">כרטיסי סביבון (מחביאים בחדר)</h2>
+  <div class="grid" id="sevs"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="shared.js?v=6"></script>
+<script src="firebase-config.js?v=7"></script>
+<script src="shared.js?v=7"></script>
 <script>
 {
-  const G = window.GAME;
+  const $ = id => document.getElementById(id), E = escapeHtml;
   const qr = data => { const q = qrcode(0, "M"); q.addData(data); q.make(); return q.createSvgTag({cellSize: 6, margin: 2, scalable: true}); };
-  document.getElementById("rooms").innerHTML = G.ROOMS.map((r, i) =>
-    `<div class="card"><div class="qr">${qr("HANUKA:ROOM:" + r)}</div><b>🏠 חדר ${i + 1}</b><div class="line"></div></div>`).join("");
-  const all = Object.entries({...G.SEVIVONS, ...G.DECOYS}).sort(([a], [b]) => G.CARD_NUM[a] - G.CARD_NUM[b]);
-  document.getElementById("sevs").innerHTML = all.map(([s, r]) =>
-    `<div class="card sev"><div class="qr">${qr("HANUKA:SEVIVON:" + s)}</div><b>סביבון ${G.CARD_NUM[s]}</b><small>להחביא בחדר ${G.ROOMS.indexOf(r) + 1}</small></div>`).join("");
+  connectFirebase().then(fb => fb.db.ref("game/setup").on("value", s => {
+    const st = getSetup({setup: s.val()});
+    if (!st.definedAt) { $("msg").textContent = "עוד אין שלטים. במסך המנהלת מוסיפים חדרים ולוחצים על ⚙️ הגדר משחק."; $("content").hidden = $("help").hidden = true; return; }
+    $("msg").textContent = st.dirty ? "⚠️ שיניתם חדרים אחרי ההגדרה. לחצו שוב על ⚙️ הגדר משחק במסך המנהלת לפני שמדפיסים." : "";
+    $("help").hidden = $("content").hidden = false;
+    $("legend").innerHTML = st.rooms.map(r => {
+      const n = Object.values(st.cards).filter(c => c.room === r.id).map(c => c.num).sort((a, b) => a - b);
+      return `<li>שלט ${r.num}: ${r.fake ? "🎭 חדר פקטיבי (תלו ליד חדר כלשהו כדי לבלבל)" : `🏠 ${E(r.name)}`}${n.length ? ` · סביבונים ${n.join(", ")}` : ""}</li>`;
+    }).join("");
+    $("rooms").innerHTML = st.rooms.map(r =>
+      `<div class="card"><div class="qr">${qr("HANUKA:ROOM:" + r.id)}</div><b>🏠 שלט ${r.num}</b><div class="line"></div></div>`).join("");
+    const cards = Object.entries(st.cards).sort(([, a], [, b]) => a.num - b.num);
+    $("sevs").innerHTML = cards.map(([id, c]) => {
+      const r = st.roomById[c.room];
+      return `<div class="card sev"><div class="qr">${qr("HANUKA:SEVIVON:" + id)}</div><b>סביבון ${c.num}</b><small>מחביאים ליד שלט ${r ? r.num : "?"}</small></div>`;
+    }).join("");
+  })).catch(() => { $("msg").textContent = "בעיה בחיבור. נסו לרענן."; });
 }
 </script>
 </body>

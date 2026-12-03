@@ -133,8 +133,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="firebase-config.js?v=6"></script>
-<script src="shared.js?v=6"></script>
+<script src="firebase-config.js?v=7"></script>
+<script src="shared.js?v=7"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id);
@@ -219,25 +219,22 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     if (sub) { const s = document.createElement("small"); s.textContent = sub; bubble.append(s); }
     glow.className = mood || "";
   }
-  const roomName = r => (game.rooms && game.rooms[r]) || G.DEFAULT_ROOM_NAMES[r];
-  const freeIn = r => Object.keys(G.SEVIVONS).filter(s => G.SEVIVONS[s] === r && !claims[s]).length;
+  const setup = () => getSetup(game);
+  const freeIn = r => Object.entries(setup().cards).filter(([s, c]) => c.room === r && !claims[s]).length;
 
   function showRoom() {
-    if (!currentRoom) return say("כוונו את המצלמה לשלט של החדר", "השלט נראה כמו ריבוע עם נקודות");
-    if (freeIn(currentRoom) > 0) say(`🔥 חם! יש סביבון ב${roomName(currentRoom)}`, "חפשו טוב, ואז כוונו אליו את המצלמה", "hot");
-    else say(`❄️ קר! אין סביבון ב${roomName(currentRoom)}`, "לכו לחדר אחר וסרקו את השלט שלו", "cold");
+    const room = currentRoom && setup().roomById[currentRoom];
+    if (!room) return say("כוונו את המצלמה לשלט של החדר", "השלט נראה כמו ריבוע עם נקודות");
+    if (room.fake) return say("❄️ קר! אין סביבון בחדר הזה", "לכו לחדר אחר וסרקו את השלט שלו", "cold");
+    if (freeIn(currentRoom) > 0) say(`🔥 חם! יש סביבון ב${room.name}`, "חפשו טוב, ואז כוונו אליו את המצלמה", "hot");
+    else say(`❄️ קר! אין סביבון ב${room.name}`, "לכו לחדר אחר וסרקו את השלט שלו", "cold");
   }
 
   async function handleCode(text, size) {
     const [tag, kind, id] = text.split(":");
     if (tag !== "HANUKA") return;
-    if (kind === "ROOM" && G.ROOMS.includes(id)) { currentRoom = id; showRoom(); }
-    if (kind === "SEVIVON" && G.DECOYS[id]) {
-      if (size < 0.22) return say("🔥🔥 רותח! הנה הוא!", "תתקרבו עוד קצת אל הסביבון", "hot");
-      if (navigator.vibrate) navigator.vibrate(300);
-      return say("🙈 אופס! זה סביבון מזויף!", "הסביבון האמיתי מחכה במקום אחר. ממשיכים לחפש!", "cold");
-    }
-    if (kind === "SEVIVON" && G.SEVIVONS[id]) {
+    if (kind === "ROOM" && setup().roomById[id]) { currentRoom = id; showRoom(); }
+    if (kind === "SEVIVON" && setup().cards[id]) {
       const c = claims[id];
       if (c && c.by === fb.uid) return say("את הסביבון הזה כבר מצאת 😊", "חפשו סביבון אחר", "cold");
       if (c) return say("אוי! מישהו אחר כבר מצא את הסביבון הזה", "מהר, חפשו סביבון אחר", "cold");
@@ -281,6 +278,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     return {q, opts};
   }
   function openTrivia() {
+    if (!getQuestions(game).length) { busy = false; return say("🎉 מצאת סביבון!", "ממשיכים לחפש את הבא", "hot"); }
     const {q, opts} = pickQuestion();
     fb.db.ref(`players/${fb.uid}/asked/${q.id}`).set(true);
     trivia = {q, opts, tries: 0, done: false, deadline: Date.now() + G.QUESTION_SECONDS * 1000};
@@ -295,7 +293,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   }
   $("play").onclick = $("replay").onclick = () => {
     if (!trivia) return;
-    playClip(trivia.q.id, trivia.q.q);
+    if (trivia.q.voice === "auto") { stopClip(); speakHe(trivia.q.q); } else playClip(trivia.q.id, trivia.q.q);
     $("answers").hidden = false; $("qtext").hidden = false;
     $("play").hidden = true; $("replay").hidden = false;
     if (!trivia.done) $("feedback").textContent = "";
