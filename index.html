@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b2a6b">
+<title>ציד הסביבונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a6b;--blue:#1e6bff;--gold:#ffc83d;--red:#ff3b3b;--white:#fff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--navy);color:var(--white);font-family:"Varela Round",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;border:0;cursor:pointer}
+
+/* מסך פתיחה */
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#1d4fb8 0,var(--navy) 70%)}
+#start h1{font-family:"Secular One",sans-serif;font-size:clamp(40px,12vw,64px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #b07800}
+#start p{font-size:20px;max-width:320px;line-height:1.4}
+.big{background:var(--gold);color:var(--navy);font-size:28px;padding:20px 44px;border-radius:999px;box-shadow:0 6px 0 #b07800;font-family:"Secular One",sans-serif}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b07800}
+.spin{animation:spin 2.4s linear infinite;transform-origin:50% 60%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* מסך משחק */
+#game{position:fixed;inset:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#glow{position:absolute;inset:0;pointer-events:none;border:14px solid var(--gold);box-shadow:inset 0 0 80px 20px var(--gold);transition:border-color .4s,box-shadow .4s}
+#glow.hot{border-color:var(--red);box-shadow:inset 0 0 110px 40px var(--red);animation:pulse .9s ease-in-out infinite}
+#glow.cold{border-color:var(--blue);box-shadow:inset 0 0 110px 40px var(--blue)}
+@keyframes pulse{50%{box-shadow:inset 0 0 60px 10px var(--red)}}
+#bubble{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.95);color:var(--navy);border-radius:28px;padding:18px 20px;text-align:center;font-size:26px;font-family:"Secular One",sans-serif;line-height:1.2;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#bubble small{display:block;font-family:"Varela Round",sans-serif;font-size:17px;margin-top:6px;color:#334}
+#top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{background:rgba(11,42,107,.85);border-radius:999px;padding:8px 16px;font-size:18px}
+#reset{background:rgba(255,255,255,.2);color:#fff;font-size:15px;padding:8px 14px;border-radius:999px}
+
+/* מצאת סביבון */
+#found{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(11,42,107,.94);text-align:center;padding:24px}
+#found h2{font-family:"Secular One",sans-serif;font-size:48px;color:var(--gold)}
+#found p{font-size:20px}
+#err{color:#ffd0d0;font-size:17px;max-width:320px}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <svg class="spin" width="140" height="160" viewBox="0 0 140 160" aria-hidden="true">
+    <rect x="62" y="0" width="16" height="34" rx="6" fill="#ffc83d"/>
+    <path d="M20 34h100v62L70 156 20 96z" fill="#ffc83d"/>
+    <path d="M70 34h50v62L70 156z" fill="#e0a516"/>
+    <text x="45" y="82" font-size="40" font-family="Secular One" fill="#0b2a6b" text-anchor="middle">נ</text>
+    <text x="95" y="82" font-size="40" font-family="Secular One" fill="#0b2a6b" text-anchor="middle">ג</text>
+  </svg>
+  <h1>ציד הסביבונים</h1>
+  <p>סורקים את השלט של כל חדר. אדום: יש פה סביבון! כחול: אין, עוברים לחדר אחר.</p>
+  <button class="big" id="go">יאללה, מחפשים!</button>
+  <p id="err" hidden></p>
+</section>
+
+<section id="game" hidden>
+  <video id="cam" playsinline muted></video>
+  <div id="glow"></div>
+  <div id="top"><span class="chip" id="count"></span><button id="reset">איפוס</button></div>
+  <div id="bubble">כוונו את המצלמה לשלט של החדר<small>השלט נראה כמו ריבוע עם נקודות</small></div>
+</section>
+
+<section id="found" hidden>
+  <svg width="120" height="140" viewBox="0 0 140 160" aria-hidden="true" class="spin">
+    <rect x="62" y="0" width="16" height="34" rx="6" fill="#ffc83d"/>
+    <path d="M20 34h100v62L70 156 20 96z" fill="#ffc83d"/>
+    <path d="M70 34h50v62L70 156z" fill="#e0a516"/>
+  </svg>
+  <h2>מצאת סביבון!</h2>
+  <p id="foundText"></p>
+  <p>(בשלב הבא תקפוץ כאן שאלת טריוויה)</p>
+  <button class="big" id="cont">ממשיכים לחפש</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+  // ---- הגדרות לדוגמה (בשלב 4 המנהלת תקבע את זה) ----
+  const ROOMS = {salon: "הסלון", kitchen: "המטבח", kids: "חדר הילדים"};
+  const SEVIVONS = {s1: {room: "salon", color: "כחול"}, s2: {room: "kitchen", color: "אדום"}};
+
+  const $ = id => document.getElementById(id);
+  const video = $("cam"), glow = $("glow"), bubble = $("bubble");
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", {willReadFrequently: true});
+
+  let found = new Set();
+  try { found = new Set(JSON.parse(localStorage.getItem("found") || "[]")); } catch (e) {}
+  let currentRoom = null, paused = false, lastSeen = 0;
+
+  const save = () => { try { localStorage.setItem("found", JSON.stringify([...found])); } catch (e) {} };
+  const left = room => Object.entries(SEVIVONS).filter(([id, s]) => s.room === room && !found.has(id)).length;
+
+  function say(main, sub, mood) {
+    bubble.innerHTML = "";
+    bubble.append(main);
+    if (sub) { const s = document.createElement("small"); s.textContent = sub; bubble.append(s); }
+    glow.className = mood || "";
+  }
+  function updateCount() {
+    $("count").textContent = `נמצאו ${found.size} מתוך ${Object.keys(SEVIVONS).length} סביבונים`;
+  }
+
+  function showRoom() {
+    if (!currentRoom) return say("כוונו את המצלמה לשלט של החדר", "השלט נראה כמו ריבוע עם נקודות");
+    const name = ROOMS[currentRoom];
+    if (left(currentRoom) > 0) say(`🔥 חם! יש סביבון ב${name}`, "חפשו טוב, ואז כוונו אליו את המצלמה", "hot");
+    else say(`❄️ קר! אין סביבון ב${name}`, "לכו לחדר אחר וסרקו את השלט שלו", "cold");
+  }
+
+  function handleCode(text, sizeRatio) {
+    const [tag, kind, id] = text.split(":");
+    if (tag !== "HANUKA") return;
+    if (kind === "ROOM" && ROOMS[id]) { currentRoom = id; showRoom(); }
+    if (kind === "SEVIVON" && SEVIVONS[id]) {
+      if (found.has(id)) return say("את הסביבון הזה כבר מצאו 😊", "חפשו סביבון אחר", "cold");
+      if (sizeRatio > 0.28) return celebrate(id);
+      say("🔥🔥 רותח! הנה הוא!", "תתקרבו עוד קצת אל הסביבון", "hot");
+    }
+  }
+
+  function celebrate(id) {
+    paused = true;
+    found.add(id); save(); updateCount();
+    if (navigator.vibrate) navigator.vibrate([100, 60, 200]);
+    $("foundText").textContent = `סביבון ${SEVIVONS[id].color} ב${ROOMS[SEVIVONS[id].room]}`;
+    $("found").hidden = false;
+  }
+
+  function scan() {
+    if (!paused && video.readyState >= 2) {
+      const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
+      canvas.width = w; canvas.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: "dontInvert"});
+      if (code) {
+        const l = code.location;
+        const size = Math.hypot(l.topRightCorner.x - l.topLeftCorner.x, l.topRightCorner.y - l.topLeftCorner.y) / w;
+        lastSeen = Date.now();
+        handleCode(code.data, size);
+      } else if (lastSeen && Date.now() - lastSeen > 2500) {
+        lastSeen = 0; showRoom();
+      }
+    }
+    setTimeout(scan, 150);
+  }
+
+  $("go").onclick = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
+      video.srcObject = stream;
+      await video.play();
+      $("start").hidden = true; $("game").hidden = false;
+      updateCount(); showRoom(); scan();
+    } catch (e) {
+      $("err").hidden = false;
+      $("err").textContent = "לא הצלחנו לפתוח את המצלמה. צריך לאשר גישה למצלמה בדפדפן ולנסות שוב.";
+    }
+  };
+  $("cont").onclick = () => { $("found").hidden = true; paused = false; showRoom(); };
+  $("reset").onclick = () => { found.clear(); save(); currentRoom = null; updateCount(); showRoom(); };
+}
+</script>
+</body>
+</html>
