@@ -47,6 +47,19 @@ th.num{text-align:center}
 .sev svg{width:20px;height:23px;flex:none}
 .sev.taken{color:#99a}
 a{color:var(--navy)}
+.sev.decoy{color:#99a;font-size:15px}
+#finale{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow-y:auto}
+#finale h2{font-family:"Secular One",sans-serif;font-size:clamp(34px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 #b07800;display:block}
+#winners{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.win{display:flex;flex-direction:column;align-items:center}
+.win .f{font-size:clamp(80px,16vw,140px);line-height:1;animation:bob 1.6s ease-in-out infinite}
+.win .n{font-family:"Secular One",sans-serif;font-size:clamp(28px,5vw,44px)}
+.win .s{font-size:20px;opacity:.9}
+@keyframes bob{50%{transform:translateY(-14px) rotate(-6deg)}}
+#thanks{font-size:clamp(20px,3vw,28px);max-width:720px;line-height:1.45}
+#everyone{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:800px}
+#everyone span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 16px;font-size:20px}
+@media(prefers-reduced-motion:reduce){.win .f{animation:none}}
 @media(max-width:520px){td,th{padding:6px 3px}td.num{width:48px;font-size:19px}}
 </style>
 </head>
@@ -84,6 +97,14 @@ a{color:var(--navy)}
   <div class="rooms" id="rooms"></div>
 </section>
 
+<section id="finale" hidden>
+  <h2 id="winTitle">🏆 המנצח!</h2>
+  <div id="winners"></div>
+  <p id="thanks">כל הכבוד לכל המשתתפים! תודה על ההשתתפות ועל המאמץ שהשקעתם. כולכם גיבורי חנוכה אמיתיים! 🕎</p>
+  <div id="everyone"></div>
+  <button class="btn go" id="closeFinale">חזרה למסך המנהלת</button>
+</section>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -93,7 +114,7 @@ a{color:var(--navy)}
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
   let fb, game = {}, players = {}, claims = {}, pendingAction = null;
-  const SEV_NAMES = {s1: "1", s2: "2", s3: "3", s4: "4", s5: "5", s6: "6", s7: "7", s8: "8"};
+  const SEV_NAMES = G.CARD_NUM;
 
   function confirmDo(text, fn) {
     pendingAction = fn; $("confirmText").textContent = text; $("confirmBox").hidden = false;
@@ -111,7 +132,25 @@ a{color:var(--navy)}
     $("status").textContent = r ? "🟢 המשחק רץ" : game.state === "running" ? "🏁 המשחק נגמר" : "⏳ ממתינים להתחלה";
     $("start").disabled = game.state === "running";
     $("stop").disabled = !r;
+    const ended = game.state === "running" && !r;
+    if (ended && finaleShownFor !== game.endsAt && showFinale()) finaleShownFor = game.endsAt;
+    if (!ended) $("finale").hidden = true;
   }
+  let finaleShownFor = null;
+  function showFinale() {
+    const ok = Object.values(players).filter(p => p.status === "approved");
+    if (!ok.length) return false;
+    const score = p => (p.correct || 0) * 100 + (p.found || 0);
+    const best = Math.max(...ok.map(score));
+    const win = ok.filter(p => score(p) === best);
+    $("winTitle").textContent = win.length > 1 ? "🏆 המנצחים!" : "🏆 המנצח!";
+    $("winners").innerHTML = win.map(p => `<div class="win"><span class="f">${E(p.avatar)}</span>
+      <span class="n">${E(p.name)}</span><span class="s">✅ ${p.correct || 0} תשובות נכונות · 🔍 ${p.found || 0} סביבונים</span></div>`).join("");
+    $("everyone").innerHTML = ok.map(p => `<span>${E(p.avatar)} ${E(p.name)}</span>`).join("");
+    $("finale").hidden = false;
+    return true;
+  }
+  $("closeFinale").onclick = () => { $("finale").hidden = true; };
   setInterval(renderTop, 500);
 
   function renderPlayers() {
@@ -153,7 +192,7 @@ a{color:var(--navy)}
       el.querySelector(".list").innerHTML = Object.keys(G.SEVIVONS).filter(s => G.SEVIVONS[s] === r).map(s => {
         const c = claims[s], p = c && players[c.by];
         return `<div class="sev ${c ? "taken" : ""}">${G.SEVIVON_SVG}<span>סביבון ${SEV_NAMES[s]}: ${c ? `נמצא ע״י ${p ? E(p.avatar + " " + p.name) : "שחקן"}` : "עוד מוחבא"}</span></div>`;
-      }).join("");
+      }).join("") + `<div class="sev decoy">🙈 <span>מזויפים: ${Object.keys(G.DECOYS).filter(s => G.DECOYS[s] === r).map(s => SEV_NAMES[s]).join(", ")}</span></div>`;
     });
   }
 

@@ -6,6 +6,10 @@ window.GAME = {
   DEFAULT_ROOM_NAMES: {r1: "הסלון", r2: "המטבח", r3: "חדר הילדים", r4: "חדר השינה"},
   // 8 סביבונים, 2 בכל חדר
   SEVIVONS: {s1: "r1", s2: "r1", s3: "r2", s4: "r2", s5: "r3", s6: "r3", s7: "r4", s8: "r4"},
+  // סביבונים מזויפים: נראים בדיוק כמו האמיתיים, 2 בכל חדר
+  DECOYS: {f1: "r1", f2: "r1", f3: "r2", f4: "r2", f5: "r3", f6: "r3", f7: "r4", f8: "r4"},
+  // המספר שמודפס על כל כרטיס (מעורבב, כדי שלא יהיה אפשר לנחש מי אמיתי)
+  CARD_NUM: {s1: 3, s2: 11, s3: 6, s4: 14, s5: 1, s6: 9, s7: 16, s8: 7, f1: 5, f2: 12, f3: 2, f4: 15, f5: 8, f6: 13, f7: 4, f8: 10},
   AVATARS: ["🦁", "🐼", "🦊", "🐸", "🐵", "🦄", "🐰", "🐯", "🐶", "🐱", "🐨", "🐧"],
   SEVIVON_SVG: '<svg viewBox="0 0 140 160" aria-hidden="true"><rect x="62" y="0" width="16" height="34" rx="6" fill="#ffc83d"/><path d="M20 34h100v62L70 156 20 96z" fill="#ffc83d"/><path d="M70 34h50v62L70 156z" fill="#e0a516"/><text x="45" y="82" font-size="40" font-family="Secular One,sans-serif" fill="#0b2a6b" text-anchor="middle">נ</text><text x="95" y="82" font-size="40" font-family="Secular One,sans-serif" fill="#0b2a6b" text-anchor="middle">ג</text></svg>',
 };
@@ -59,7 +63,7 @@ window.speakHe = function (text) {
     u.lang = "he-IL";
     const v = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("he"));
     if (v) u.voice = v;
-    u.rate = 0.9;
+    u.rate = 0.72;
     synth.speak(u);
   } catch (e) {}
 };

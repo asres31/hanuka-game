@@ -28,6 +28,7 @@ h2{font-family:"Secular One",sans-serif;margin:24px 0 12px}
 <h2>שלטי חדרים</h2>
 <div class="grid" id="rooms"></div>
 <h2 class="pb">כרטיסי סביבון (להחביא)</h2>
+<p class="note">8 מהכרטיסים אמיתיים ו-8 מזויפים, והם נראים בדיוק אותו דבר. רק במסך המנהלת רואים מי אמיתי. מחביאים כל כרטיס בחדר שכתוב עליו.</p>
 <div class="grid" id="sevs"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="shared.js"></script>
@@ -37,8 +38,9 @@ h2{font-family:"Secular One",sans-serif;margin:24px 0 12px}
   const qr = data => { const q = qrcode(0, "M"); q.addData(data); q.make(); return q.createSvgTag({cellSize: 6, margin: 2, scalable: true}); };
   document.getElementById("rooms").innerHTML = G.ROOMS.map((r, i) =>
     `<div class="card"><div class="qr">${qr("HANUKA:ROOM:" + r)}</div><b>🏠 חדר ${i + 1}</b><div class="line"></div></div>`).join("");
-  document.getElementById("sevs").innerHTML = Object.entries(G.SEVIVONS).map(([s, r]) =>
-    `<div class="card sev"><div class="qr">${qr("HANUKA:SEVIVON:" + s)}</div><b>סביבון ${s.slice(1)}</b><small>להחביא בחדר ${G.ROOMS.indexOf(r) + 1}</small></div>`).join("");
+  const all = Object.entries({...G.SEVIVONS, ...G.DECOYS}).sort(([a], [b]) => G.CARD_NUM[a] - G.CARD_NUM[b]);
+  document.getElementById("sevs").innerHTML = all.map(([s, r]) =>
+    `<div class="card sev"><div class="qr">${qr("HANUKA:SEVIVON:" + s)}</div><b>סביבון ${G.CARD_NUM[s]}</b><small>להחביא בחדר ${G.ROOMS.indexOf(r) + 1}</small></div>`).join("");
 }
 </script>
 </body>
