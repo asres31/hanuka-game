@@ -43,6 +43,14 @@ window.QUESTIONS = [
   {id: "q24", q: "מה לובשים כשקר בחנוכה?", a: [{i: "🧥", s: "מעיל"}, {i: "🩳", s: "מכנסיים קצרים"}, {i: "👙", s: "בגד ים"}]},
 ];
 
+// השאלות בפועל: מה שהמנהלת ערכה (אם ערכה), אחרת ברירת המחדל. רק שאלות שלמות.
+window.getQuestions = function (game) {
+  const list = game && game.questions
+    ? Object.values(game.questions).sort((a, b) => (a.order || 0) - (b.order || 0))
+    : QUESTIONS;
+  return list.filter(q => q && q.q && Array.isArray(q.a) && q.a.length >= 2 && q.a.every(a => a && a.i));
+};
+
 // משפטים קבועים שאפשר להקליט (בנוסף לשאלות)
 window.PHRASES = [
   {id: "good", t: "כל הכבוד! קיבלת נקודה!"},

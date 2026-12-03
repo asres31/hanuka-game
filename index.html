@@ -273,8 +273,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   // ---------- טריוויה ----------
   function pickQuestion() {
     const asked = (me && me.asked) || {};
-    let pool = QUESTIONS.filter(q => !asked[q.id]);
-    if (!pool.length) pool = QUESTIONS;
+    const all = getQuestions(game);
+    let pool = all.filter(q => !asked[q.id]);
+    if (!pool.length) pool = all;
     const q = pool[Math.floor(Math.random() * pool.length)];
     const opts = q.a.map((a, i) => ({...a, right: i === 0})).sort(() => Math.random() - .5);
     return {q, opts};
