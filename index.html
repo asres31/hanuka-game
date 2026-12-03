@@ -294,7 +294,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   }
   $("play").onclick = $("replay").onclick = () => {
     if (!trivia) return;
-    speakHe(trivia.q.q);
+    playClip(trivia.q.id, trivia.q.q);
     $("answers").hidden = false; $("qtext").hidden = false;
     $("play").hidden = true; $("replay").hidden = false;
     if (!trivia.done) $("feedback").textContent = "";
@@ -305,16 +305,16 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     const o = trivia.opts[b.dataset.i];
     if (o.right) {
       b.classList.add("right"); trivia.done = true;
-      $("feedback").textContent = "⭐ כל הכבוד! קיבלת נקודה!"; speakHe("כל הכבוד!");
+      $("feedback").textContent = "⭐ כל הכבוד! קיבלת נקודה!"; playClip("good", "כל הכבוד! קיבלת נקודה!");
       fb.db.ref(`players/${fb.uid}/correct`).transaction(n => (n || 0) + 1);
       setTimeout(closeTrivia, 2200);
     } else {
       b.classList.add("wrong"); trivia.tries++;
-      if (trivia.tries < 2) { $("feedback").textContent = "לא נורא, נסו שוב!"; speakHe("לא נורא, נסו שוב"); }
-      else revealAnswer("לא נורא!");
+      if (trivia.tries < 2) { $("feedback").textContent = "לא נורא, נסו שוב!"; playClip("retry", "לא נורא, נסו שוב!"); }
+      else revealAnswer("reveal", "לא נורא!");
     }
   };
-  function revealAnswer(prefix) {
+  function revealAnswer(clip, prefix) {
     trivia.done = true;
     const i = trivia.opts.findIndex(o => o.right);
     const btn = $("answers").children[i];
@@ -323,7 +323,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     if (btn) btn.classList.add("right");
     const ans = trivia.opts[i].s;
     $("feedback").textContent = `${prefix} התשובה הנכונה: ${ans}`;
-    speakHe(`${prefix} התשובה הנכונה היא ${ans}`);
+    if (RECORDINGS[clip]) playClip(clip, ""); else speakHe(`${prefix} התשובה הנכונה היא ${ans}`);
     $("qNext").hidden = false;
   }
   function tickTrivia() {
@@ -333,13 +333,13 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       $("qClock").textContent = Math.max(0, Math.ceil(left / 1000));
       $("ringArc").setAttribute("stroke-dashoffset", 201 * (1 - Math.max(0, left) / (G.QUESTION_SECONDS * 1000)));
       $("ringArc").setAttribute("stroke", left < 15000 ? "#ff3b3b" : "#ffc83d");
-      if (left <= 0) revealAnswer("נגמר הזמן!");
+      if (left <= 0) revealAnswer("timeout", "נגמר הזמן!");
     }
   }
   function closeTrivia() {
     if (!trivia) return;
     trivia = null; busy = false; $("trivia").hidden = true;
-    try { speechSynthesis.cancel(); } catch (e) {}
+    stopClip();
     showRoom();
   }
   $("qNext").onclick = closeTrivia;
@@ -362,6 +362,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     fb.db.ref("game").on("value", s => { game = s.val() || {}; if (game.state !== "running") currentRoom = null; route(); });
     fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; if (!busy && stream) showRoom(); });
     fb.db.ref("players").on("value", s => { players = s.val() || {}; if (!$("end").hidden) renderEnd(); });
+    fb.db.ref("game/audio").on("value", s => { window.RECORDINGS = s.val() || {}; });
     scan();
   }).catch(e => {
     $("loadMsg").textContent = e.message === "no-config"

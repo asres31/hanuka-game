@@ -48,6 +48,14 @@ th.num{text-align:center}
 .sev.taken{color:#99a}
 a{color:var(--navy)}
 .sev.decoy{color:#99a;font-size:15px}
+.rec{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef}
+.rec .t{flex:1;font-size:17px}
+.rec .t small{display:block;color:#889;font-size:14px}
+.rec .st{width:24px;text-align:center}
+.rb{width:44px;height:44px;border-radius:50%;background:#eef3ff;font-size:18px;flex:none}
+.rb.rec-on{background:var(--red);color:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+.rb:disabled{opacity:.3}
 #finale{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow-y:auto}
 #finale h2{font-family:"Secular One",sans-serif;font-size:clamp(34px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 #b07800;display:block}
 #winners{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
@@ -95,6 +103,13 @@ a{color:var(--navy)}
   <h2>חדרים וסביבונים</h2>
   <p class="empty" style="margin-bottom:12px">כתבו את שם כל חדר, והחביאו בו את שני הסביבונים שלו. <a href="codes.html" target="_blank">לדף השלטים להדפסה</a></p>
   <div class="rooms" id="rooms"></div>
+</section>
+
+<section>
+  <h2>🎙️ הקלטות <span id="recCount" style="font-size:16px;color:#667"></span></h2>
+  <p class="empty" style="margin-bottom:8px">לוחצים ⏺, מקריאים לאט וברור, ולוחצים ⏹. מה שלא הוקלט, הטלפון יקריא בעצמו. כדאי להקליט ממקום שקט.</p>
+  <p class="msg" id="recWarn" hidden style="color:#b00;margin-bottom:8px"></p>
+  <div id="recs"></div>
 </section>
 
 <section id="finale" hidden>
@@ -151,6 +166,53 @@ a{color:var(--navy)}
     return true;
   }
   $("closeFinale").onclick = () => { $("finale").hidden = true; };
+
+  // ---------- הקלטות ----------
+  const CLIPS = [...QUESTIONS.map(q => ({id: q.id, t: q.q, hint: "תשובה: " + q.a[0].s})), ...PHRASES];
+  let recorder = null, recId = null, recTimer = null;
+  const mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  if (!window.MediaRecorder) { $("recWarn").hidden = false; $("recWarn").textContent = "הדפדפן הזה לא תומך בהקלטה. נסו בספארי או בכרום."; }
+  else if (!mime.startsWith("audio/mp4")) { $("recWarn").hidden = false; $("recWarn").textContent = "שימו לב: בדפדפן הזה ההקלטה עלולה לא להישמע באייפונים ישנים. הכי בטוח להקליט מאייפון או מספארי."; }
+
+  function renderRecs() {
+    const rec = game.audio || {};
+    $("recCount").textContent = `(${CLIPS.filter(c => rec[c.id]).length} מתוך ${CLIPS.length})`;
+    $("recs").innerHTML = CLIPS.map(c => `<div class="rec">
+      <span class="st">${rec[c.id] ? "✅" : "⚪"}</span>
+      <span class="t">${E(c.t)}${c.hint ? `<small>${E(c.hint)}</small>` : ""}</span>
+      <button class="rb ${recId === c.id ? "rec-on" : ""}" data-rec="${c.id}" aria-label="הקלטה">${recId === c.id ? "⏹" : "⏺"}</button>
+      <button class="rb" data-play="${c.id}" ${rec[c.id] ? "" : "disabled"} aria-label="השמעה">▶</button>
+      <button class="rb" data-delrec="${c.id}" ${rec[c.id] ? "" : "disabled"} aria-label="מחיקה">🗑</button></div>`).join("");
+  }
+
+  async function startRec(id) {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+    catch (e) { $("recWarn").hidden = false; $("recWarn").textContent = "אין גישה למיקרופון. צריך לאשר בדפדפן ולנסות שוב."; return; }
+    const chunks = [];
+    recorder = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, {type: recorder.mimeType || mime});
+      const r = new FileReader();
+      r.onload = () => fb.db.ref("game/audio/" + id).set(r.result);
+      r.readAsDataURL(blob);
+      recorder = null; recId = null; clearTimeout(recTimer); renderRecs();
+    };
+    recorder.start(); recId = id; renderRecs();
+    recTimer = setTimeout(() => recorder && recorder.stop(), 15000);
+  }
+
+  $("recs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !fb) return;
+    if (b.dataset.rec) {
+      if (recorder) { const same = recId === b.dataset.rec; recorder.stop(); if (same) return; }
+      startRec(b.dataset.rec);
+    }
+    if (b.dataset.play) { window.RECORDINGS = game.audio || {}; playClip(b.dataset.play, ""); }
+    if (b.dataset.delrec) confirmDo("למחוק את ההקלטה?", () => fb.db.ref("game/audio/" + b.dataset.delrec).remove());
+  });
   setInterval(renderTop, 500);
 
   function renderPlayers() {
@@ -211,7 +273,7 @@ a{color:var(--navy)}
 
   connectFirebase().then(f => {
     fb = f;
-    fb.db.ref("game").on("value", s => { game = s.val() || {}; renderTop(); renderRooms(); });
+    fb.db.ref("game").on("value", s => { game = s.val() || {}; renderTop(); renderRooms(); renderRecs(); });
     fb.db.ref("players").on("value", s => { players = s.val() || {}; renderPlayers(); renderRooms(); });
     fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; renderRooms(); });
   }).catch(e => {

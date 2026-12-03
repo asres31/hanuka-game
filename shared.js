@@ -43,6 +43,29 @@ window.QUESTIONS = [
   {id: "q24", q: "מה לובשים כשקר בחנוכה?", a: [{i: "🧥", s: "מעיל"}, {i: "🩳", s: "מכנסיים קצרים"}, {i: "👙", s: "בגד ים"}]},
 ];
 
+// משפטים קבועים שאפשר להקליט (בנוסף לשאלות)
+window.PHRASES = [
+  {id: "good", t: "כל הכבוד! קיבלת נקודה!"},
+  {id: "retry", t: "לא נורא, נסו שוב!"},
+  {id: "reveal", t: "לא נורא! הנה התשובה הנכונה."},
+  {id: "timeout", t: "נגמר הזמן! הנה התשובה הנכונה."},
+];
+
+// הקלטות מהמנהלת (נטענות מ-Firebase). אם אין הקלטה, הטלפון מקריא בעצמו.
+window.RECORDINGS = {};
+window.AUDIO_EL = new Audio();
+window.playClip = function (key, fallbackText) {
+  const src = window.RECORDINGS[key];
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (src) {
+    AUDIO_EL.pause(); AUDIO_EL.src = src; AUDIO_EL.currentTime = 0;
+    AUDIO_EL.play().catch(() => speakHe(fallbackText));
+  } else speakHe(fallbackText);
+};
+window.stopClip = function () {
+  try { AUDIO_EL.pause(); speechSynthesis.cancel(); } catch (e) {}
+};
+
 window.connectFirebase = async function () {
   const cfg = window.FIREBASE_CONFIG || {};
   if (!cfg.apiKey || !cfg.databaseURL) throw new Error("no-config");
