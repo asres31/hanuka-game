@@ -85,7 +85,7 @@ window.iconHTML = function (icon) {
   if (icon === "SEVIVON") return GAME.SEVIVON_SVG;
   const safe = escapeHtml(icon);
   if (icon.startsWith("data:image/")) return `<img class="ico" src="${safe}" alt="">`;
-  if (window.ICON_STYLE === "native" || !/\p{Extended_Pictographic}|\u20E3/u.test(icon)) return `<span class="emo">${safe}</span>`;
+  if (window.ICON_STYLE === "native" || icon.includes("\u20E3") || !/\p{Extended_Pictographic}/u.test(icon)) return `<span class="emo">${safe}</span>`;
   return `<img class="ico" src="${openmojiUrl(icon)}" alt="${safe}" onerror="iconFallback(this)">`;
 };
 
