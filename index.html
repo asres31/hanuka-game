@@ -3,129 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b2a6b">
+<meta name="theme-color" content="#0135f9">
 <title>ציד הסביבונים</title>
-<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b2a6b;--blue:#1e6bff;--gold:#ffc83d;--red:#ff3b3b;--green:#2ecc71}
+/* VOICE occasion, kids' game. IDEA a sheet of die-cut stickers. PICTURE the sevivon sticker + scattered sticker icons.
+   COLOUR electric blue ground, ink outlines, neon / purple / green / orange stickers. TYPE Heebo 900 + Heebo. LAYOUT one phone screen per step. */
+:root{--ink:#201c1d;--blue:#0135f9;--purple:#c99bff;--green:#00cb83;--neon:#d3fb4b;--red:#ff0004;--orange:#ff653d;--cream:#f2ede4;--white:#fff}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html,body{height:100%;background:var(--navy);color:#fff;font-family:"Varela Round",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
-button,input{font:inherit;border:0}
+html,body{height:100%;background:var(--blue);color:var(--ink);font-family:Heebo,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;border:0;color:inherit}
 button{cursor:pointer}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);overflow-y:auto}
-h1{font-family:"Secular One",sans-serif;font-size:clamp(38px,11vw,60px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #b07800}
-h2{font-family:"Secular One",sans-serif;font-size:34px;color:var(--gold)}
-p{font-size:20px;line-height:1.4;max-width:340px}
-.big{background:var(--gold);color:var(--navy);font-size:26px;padding:18px 40px;border-radius:999px;box-shadow:0 6px 0 #b07800;font-family:"Secular One",sans-serif}
-.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b07800}
-.big:disabled{opacity:.45}
-.logo{width:110px;height:126px}
-.spin{animation:spin 2.4s linear infinite;transform-origin:50% 60%}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:middle;object-fit:contain}
+.emo{display:inline-block;line-height:1}
+
+/* מסכים בסגנון דף מדבקות */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;background:var(--blue);overflow-y:auto;overflow-x:hidden}
+.screen.purple{background:var(--purple)}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.deco span{position:absolute;font-size:56px;filter:drop-shadow(3px 3px 0 var(--ink))}
+.deco span svg{width:100%;height:100%}
+.screen>*:not(.deco){position:relative;z-index:1}
+h1{font-weight:900;font-size:clamp(44px,13vw,68px);line-height:.95;letter-spacing:-.02em;color:var(--neon);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink)}
+h2{font-weight:900;font-size:34px;line-height:1.05;color:var(--ink)}
+p{font-size:19px;line-height:1.4;max-width:340px}
+.panel{background:var(--white);border:3px solid var(--ink);border-radius:26px;box-shadow:7px 7px 0 var(--ink);padding:20px 18px;width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:14px}
+.tag{display:inline-block;background:var(--neon);border:3px solid var(--ink);border-radius:12px;padding:4px 14px;font-weight:900;font-size:20px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--ink)}
+.big{background:var(--neon);color:var(--ink);font-size:26px;font-weight:900;padding:16px 38px;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.big:disabled{opacity:.45;box-shadow:2px 2px 0 var(--ink)}
+.logo{width:118px;height:134px}
+.logo svg,.mini svg{width:100%;height:100%}
+.spin{animation:spin 2.6s linear infinite;transform-origin:50% 55%}
 @keyframes spin{to{transform:rotate(360deg)}}
-#nameIn{width:min(320px,100%);font-size:24px;padding:14px 18px;border-radius:18px;text-align:center;color:var(--navy)}
+#nameIn{width:100%;font-size:24px;font-weight:800;padding:12px 16px;border:3px solid var(--ink);border-radius:16px;text-align:center;background:var(--cream)}
 .avatars{display:grid;grid-template-columns:repeat(4,64px);gap:10px;justify-content:center}
-.av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);font-size:38px;line-height:64px;padding:0}
-.av.on{background:var(--gold);box-shadow:0 0 0 4px #fff}
-.msg{color:#ffd0d0;font-size:17px}
+.av{width:64px;height:64px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);font-size:40px;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .12s}
+.av.on{background:var(--neon);box-shadow:3px 3px 0 var(--ink);transform:rotate(-8deg) scale(1.08)}
+.msg{color:var(--red);font-size:17px;font-weight:800}
+.bigface{font-size:96px;line-height:1;filter:drop-shadow(4px 4px 0 var(--ink))}
 
 /* משחק */
-#game{position:fixed;inset:0;background:#000}
+#game{position:fixed;inset:0;background:var(--ink)}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#glow{position:absolute;inset:0;pointer-events:none;border:14px solid var(--gold);box-shadow:inset 0 0 80px 20px var(--gold);transition:border-color .4s,box-shadow .4s}
-#glow.hot{border-color:var(--red);box-shadow:inset 0 0 110px 40px var(--red);animation:pulse .9s ease-in-out infinite}
+#glow{position:absolute;inset:0;pointer-events:none;border:14px solid var(--purple);box-shadow:inset 0 0 70px 18px var(--purple);transition:border-color .4s,box-shadow .4s}
+#glow.hot{border-color:var(--red);box-shadow:inset 0 0 110px 40px var(--orange);animation:pulse .9s ease-in-out infinite}
 #glow.cold{border-color:var(--blue);box-shadow:inset 0 0 110px 40px var(--blue)}
-@keyframes pulse{50%{box-shadow:inset 0 0 60px 10px var(--red)}}
-#bar{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:linear-gradient(rgba(11,42,107,.95),rgba(11,42,107,.7))}
-#me{display:flex;align-items:center;gap:6px;font-size:18px;font-family:"Secular One",sans-serif;white-space:nowrap;overflow:hidden}
+@keyframes pulse{50%{box-shadow:inset 0 0 50px 8px var(--orange)}}
+#bar{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--ink);color:var(--white);border:3px solid var(--white);border-radius:20px;padding:8px 12px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+#me{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden}
 #me .face{font-size:30px}
-#clock{font-family:"Secular One",sans-serif;font-size:30px;color:var(--gold);font-variant-numeric:tabular-nums}
-#clock.low{color:var(--red)}
-#score{justify-self:end;display:flex;gap:10px;font-size:20px;font-family:"Secular One",sans-serif;white-space:nowrap}
+#clock{font-weight:900;font-size:30px;color:var(--neon);font-variant-numeric:tabular-nums}
+#clock.low{color:var(--orange)}
+#score{justify-self:end;display:flex;gap:10px;font-size:20px;font-weight:900;white-space:nowrap}
 #score span{display:flex;align-items:center;gap:4px}
-#score svg{width:20px;height:23px}
-#bubble{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.95);color:var(--navy);border-radius:28px;padding:16px 20px;text-align:center;font-size:25px;font-family:"Secular One",sans-serif;line-height:1.2;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-#bubble small{display:block;font-family:"Varela Round",sans-serif;font-size:17px;margin-top:6px;color:#334}
-#camBtnWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--navy)}
+.mini{width:22px;height:25px;display:inline-block}
+#bubble{position:absolute;left:14px;right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));background:var(--white);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:14px 18px;text-align:center;font-size:24px;font-weight:900;line-height:1.2}
+#bubble small{display:block;font-weight:400;font-size:17px;margin-top:6px}
+#camBtnWrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;background:var(--blue);padding:20px;text-align:center}
 
 /* כרטיסיית טריוויה */
-#trivia{position:fixed;inset:0;background:rgba(11,42,107,.9);display:flex;align-items:center;justify-content:center;padding:16px}
-.card{width:min(420px,100%);background:#fff;color:var(--navy);border-radius:32px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 10px 0 var(--gold)}
-.card .found{font-family:"Secular One",sans-serif;font-size:28px}
-.ring{position:relative;width:74px;height:74px}
-.ring svg{width:74px;height:74px;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-family:"Secular One",sans-serif}
-#play{width:120px;height:120px;border-radius:50%;background:var(--gold);box-shadow:0 6px 0 #b07800;display:flex;align-items:center;justify-content:center}
-#play svg{width:56px;height:56px;margin-left:-8px}
-#replay{background:#eef3ff;color:var(--navy);border-radius:999px;padding:10px 22px;font-family:"Secular One",sans-serif;font-size:20px;border:3px solid var(--gold)}
-#qtext{font-size:15px;color:#556}
+#trivia{position:fixed;inset:0;background:rgba(32,28,29,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+.card{width:min(430px,100%);max-height:100%;overflow-y:auto;background:var(--white);border:3px solid var(--ink);border-radius:30px;box-shadow:8px 8px 0 var(--neon);padding:18px 16px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cardtop{display:flex;align-items:center;justify-content:space-between;width:100%}
+.ring{position:relative;width:70px;height:70px;flex:none}
+.ring svg{width:70px;height:70px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+#play{width:116px;height:116px;border-radius:50%;background:var(--neon);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:flex;align-items:center;justify-content:center}
+#play:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+#play svg{width:52px;height:52px;margin-left:-8px}
+#replay{background:var(--purple);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;font-weight:900;font-size:19px;box-shadow:3px 3px 0 var(--ink)}
+#qtext{font-size:20px;font-weight:800;line-height:1.3}
 #answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
-.ans{aspect-ratio:1;border-radius:24px;background:#eef3ff;font-size:clamp(44px,14vw,64px);font-family:"Secular One",sans-serif;color:var(--navy);display:flex;align-items:center;justify-content:center;padding:8px;border:4px solid transparent;transition:transform .15s}
-.ans svg{width:70%;height:auto}
-.ans:active{transform:scale(.94)}
-.ans.wrong{background:#ffe1e1;border-color:var(--red);opacity:.5;animation:shake .4s}
-.ans.right{background:#ddffe9;border-color:var(--green);animation:pop .5s}
+.ans{border-radius:22px;background:var(--cream);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;min-height:118px;font-size:clamp(52px,15vw,70px);transition:transform .12s}
+.ans svg{width:62%;height:auto}
+.ans .lbl{font-size:17px;font-weight:800;line-height:1.15}
+.ans.textonly .lbl{font-size:22px}
+.ans:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.ans.wrong{background:#ffd9d4;opacity:.55;animation:shake .4s}
+.ans.right{background:var(--green);animation:pop .5s;box-shadow:4px 4px 0 var(--ink),0 0 0 5px var(--neon)}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-@keyframes pop{50%{transform:scale(1.15)}}
-#feedback{font-family:"Secular One",sans-serif;font-size:24px;min-height:30px}
+@keyframes pop{50%{transform:scale(1.12) rotate(-3deg)}}
+#feedback{font-weight:900;font-size:22px;min-height:28px}
 
 /* סוף */
-#board{width:min(380px,100%);display:flex;flex-direction:column;gap:8px}
-.row{display:grid;grid-template-columns:32px 40px 1fr auto;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 12px;font-size:18px;text-align:right}
-.row.mine{background:var(--gold);color:var(--navy)}
-.row .f{font-size:28px}
-.row .n{font-family:"Secular One",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board{width:min(380px,100%);display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--white);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:8px 12px;font-size:18px;text-align:right;font-weight:600}
+.row.mine{background:var(--neon)}
+.row .f{font-size:30px}
+.row .n{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.spin,#glow.hot,.ans.right,.ans.wrong{animation:none}}
 </style>
 </head>
 <body>
 
-<section class="screen" id="loading"><div class="logo spin" id="logo1"></div><p id="loadMsg">טוען...</p></section>
+<section class="screen" id="loading"><div class="deco"></div><div class="logo spin" id="logo1"></div><p id="loadMsg" style="color:#fff;font-weight:800">טוען...</p></section>
 
 <section class="screen" id="join" hidden>
-  <h1>ציד הסביבונים</h1>
-  <p>איך קוראים לך?</p>
-  <input id="nameIn" maxlength="14" placeholder="השם שלי" autocomplete="off">
-  <p>בחרו דמות:</p>
-  <div class="avatars" id="avatars"></div>
-  <button class="big" id="joinBtn" disabled>אישור</button>
-  <p class="msg" id="joinMsg" hidden></p>
+  <div class="deco"></div>
+  <h1>ציד<br>הסביבונים</h1>
+  <div class="panel">
+    <span class="tag">איך קוראים לך?</span>
+    <input id="nameIn" maxlength="14" placeholder="השם שלי" autocomplete="off">
+    <span class="tag" style="background:var(--purple);transform:rotate(2deg)">בחרו דמות</span>
+    <div class="avatars" id="avatars"></div>
+    <button class="big" id="joinBtn" disabled>אישור</button>
+    <p class="msg" id="joinMsg" hidden></p>
+  </div>
 </section>
 
-<section class="screen" id="wait" hidden>
-  <div style="font-size:90px" id="waitFace"></div>
-  <h2 id="waitTitle"></h2>
-  <p id="waitText"></p>
-  <div class="logo spin" id="logo2"></div>
+<section class="screen purple" id="wait" hidden>
+  <div class="deco"></div>
+  <div class="bigface" id="waitFace"></div>
+  <div class="panel">
+    <h2 id="waitTitle"></h2>
+    <p id="waitText"></p>
+    <div class="logo spin" id="logo2" style="width:70px;height:80px"></div>
+  </div>
 </section>
 
 <section id="game" hidden>
   <video id="cam" playsinline muted></video>
   <div id="glow"></div>
   <div id="bubble"></div>
-  <div id="camBtnWrap" hidden><button class="big" id="camBtn">פותחים מצלמה ומתחילים!</button></div>
+  <div id="camBtnWrap" hidden>
+    <div class="logo" id="logo3"></div>
+    <h1 style="font-size:44px">מתחילים!</h1>
+    <button class="big" id="camBtn">פותחים מצלמה</button>
+  </div>
   <header id="bar">
     <div id="me"><span class="face" id="meFace"></span><span id="meName"></span></div>
     <div id="clock">16:00</div>
-    <div id="score"><span id="sFound"></span><span>✅ <b id="sRight">0</b></span></div>
+    <div id="score"><span><i class="mini" id="sIcon"></i><b id="sFoundN">0</b></span><span>✅<b id="sRight">0</b></span></div>
   </header>
 </section>
 
 <section id="trivia" hidden>
   <div class="card">
-    <div class="found">🎉 מצאת סביבון!</div>
-    <div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="#eef3ff" stroke-width="8"/><circle id="ringArc" cx="37" cy="37" r="32" fill="none" stroke="#ffc83d" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0"/></svg><b id="qClock">90</b></div>
-    <button id="play" aria-label="השמעת השאלה"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#0b2a6b"/></svg></button>
+    <div class="cardtop">
+      <span class="tag">🎉 מצאת סביבון!</span>
+      <div class="ring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="#fff" stroke="#201c1d" stroke-width="3"/><circle id="ringArc" cx="35" cy="35" r="29" fill="none" stroke="#00cb83" stroke-width="8" stroke-dasharray="182.2" stroke-dashoffset="0"/></svg><b id="qClock">90</b></div>
+    </div>
+    <button id="play" aria-label="השמעת השאלה"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#201c1d"/></svg></button>
     <button id="replay" hidden>🔁 לשמוע שוב</button>
-    <div id="answers" hidden></div>
     <div id="qtext" hidden></div>
+    <div id="answers" hidden></div>
     <div id="feedback"></div>
     <button class="big" id="qNext" hidden>ממשיכים לחפש</button>
   </div>
 </section>
 
-<section class="screen" id="end" hidden>
-  <h1>המשחק נגמר!</h1>
-  <p id="endMine"></p>
+<section class="screen purple" id="end" hidden>
+  <div class="deco"></div>
+  <h1>המשחק<br>נגמר!</h1>
+  <div class="panel" style="padding:14px"><p id="endMine" style="font-weight:800"></p></div>
   <div id="board"></div>
 </section>
 
@@ -133,21 +166,29 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="firebase-config.js?v=8"></script>
-<script src="shared.js?v=8"></script>
+<script src="firebase-config.js?v=9"></script>
+<script src="shared.js?v=9"></script>
 <script>
 {
-  const G = window.GAME, $ = id => document.getElementById(id);
+  const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
   const SCREENS = ["loading", "join", "wait", "game", "end"];
   const show = id => SCREENS.forEach(s => $(s).hidden = s !== id);
-  $("logo1").innerHTML = $("logo2").innerHTML = G.SEVIVON_SVG;
-  $("sFound").innerHTML = G.SEVIVON_SVG + ' <b id="sFoundN">0</b>';
 
   let fb, me = null, game = {}, claims = {}, players = {}, stream = null;
   let avatar = null, currentRoom = null, lastSeen = 0, busy = false, trivia = null;
 
+  // מדבקות קישוט מסביב למסכים
+  const DECO = [["SEVIVON", 4, 6, -14, 70], ["🍩", 78, 4, 12, 0], ["🕎", 82, 80, -8, 0], ["⭐", 6, 84, 18, 0], ["🔥", 88, 42, 10, 0], ["🪙", 2, 46, -10, 0]];
+  function paintDeco() {
+    const html = DECO.map(([ic, x, y, r, sz]) => `<span style="left:${x}%;top:${y}%;transform:rotate(${r}deg)${sz ? `;width:${sz}px;height:${sz * 1.15}px` : ""}">${iconHTML(ic)}</span>`).join("");
+    document.querySelectorAll(".deco").forEach(d => d.innerHTML = html);
+    $("logo1").innerHTML = $("logo2").innerHTML = $("logo3").innerHTML = $("sIcon").innerHTML = G.SEVIVON_SVG;
+  }
+  paintDeco();
+
   // ---------- כניסה ----------
-  $("avatars").innerHTML = G.AVATARS.map(a => `<button class="av" data-a="${a}">${a}</button>`).join("");
+  const paintAvatars = () => $("avatars").innerHTML = G.AVATARS.map(a => `<button class="av ${a === avatar ? "on" : ""}" data-a="${a}" aria-label="דמות">${iconHTML(a)}</button>`).join("");
+  paintAvatars();
   const checkJoin = () => $("joinBtn").disabled = !($("nameIn").value.trim() && avatar);
   $("avatars").onclick = e => {
     const b = e.target.closest(".av"); if (!b) return;
@@ -165,6 +206,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   };
 
   // ---------- ניתוב בין המסכים ----------
+  let lastFace = "";
   function route() {
     if (!fb) return;
     if (!me || me.status === "rejected") {
@@ -173,7 +215,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       $("joinMsg").textContent = "המנהלת לא אישרה. אפשר לנסות שוב.";
       return;
     }
-    $("waitFace").textContent = me.avatar;
+    if (lastFace !== me.avatar + ICON_STYLE) { lastFace = me.avatar + ICON_STYLE; $("waitFace").innerHTML = $("meFace").innerHTML = iconHTML(me.avatar); }
     if (me.status === "pending") {
       show("wait"); $("waitTitle").textContent = `שלום ${me.name}!`;
       $("waitText").textContent = "מחכים שהמנהלת תאשר אותך...";
@@ -188,7 +230,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     if (left <= 0) { closeTrivia(); stopCam(); renderEnd(); show("end"); return; }
     show("game");
     $("camBtnWrap").hidden = !!stream;
-    $("meFace").textContent = me.avatar; $("meName").textContent = me.name;
+    $("meName").textContent = me.name;
     $("sFoundN").textContent = me.found || 0; $("sRight").textContent = me.correct || 0;
     $("clock").textContent = fmtTime(left);
     $("clock").classList.toggle("low", left < 60000);
@@ -281,9 +323,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     if (!getQuestions(game).length) { busy = false; return say("🎉 מצאת סביבון!", "ממשיכים לחפש את הבא", "hot"); }
     const {q, opts} = pickQuestion();
     fb.db.ref(`players/${fb.uid}/asked/${q.id}`).set(true);
-    trivia = {q, opts, tries: 0, done: false, deadline: Date.now() + G.QUESTION_SECONDS * 1000};
-    $("answers").innerHTML = opts.map((o, i) =>
-      `<button class="ans" data-i="${i}" aria-label="${escapeHtml(o.s)}">${o.i === "SEVIVON" ? G.SEVIVON_SVG : o.i}</button>`).join("");
+    const total = getSettings(game).qSeconds * 1000;
+    trivia = {q, opts, tries: 0, done: false, total, deadline: Date.now() + total};
+    $("answers").innerHTML = opts.map((o, i) => {
+      const txt = q.showText && o.s ? `<span class="lbl">${E(o.s)}</span>` : "";
+      return `<button class="ans ${o.i ? "" : "textonly"}" data-i="${i}" aria-label="${E(o.s || "")}">${iconHTML(o.i)}${txt}</button>`;
+    }).join("");
     $("answers").hidden = true; $("qtext").hidden = true; $("qtext").textContent = q.q;
     $("play").hidden = false; $("replay").hidden = true;
     $("feedback").textContent = "לחצו על הכפתור כדי לשמוע את השאלה";
@@ -293,7 +338,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   }
   $("play").onclick = $("replay").onclick = () => {
     if (!trivia) return;
-    if (trivia.q.voice === "auto") { stopClip(); speakHe(trivia.q.q); } else playClip(trivia.q.id, trivia.q.q);
+    if (trivia.q.voice === "rec") playClip(trivia.q.id, trivia.q.q); else { stopClip(); speakHe(trivia.q.q); }
     $("answers").hidden = false; $("qtext").hidden = false;
     $("play").hidden = true; $("replay").hidden = false;
     if (!trivia.done) $("feedback").textContent = "";
@@ -320,9 +365,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     $("answers").hidden = false; $("qtext").hidden = false;
     $("play").hidden = true; $("replay").hidden = false;
     if (btn) btn.classList.add("right");
-    const ans = trivia.opts[i].s;
-    $("feedback").textContent = `${prefix} התשובה הנכונה: ${ans}`;
-    if (RECORDINGS[clip]) playClip(clip, ""); else speakHe(`${prefix} התשובה הנכונה היא ${ans}`);
+    const ans = trivia.opts[i].s || "";
+    $("feedback").textContent = ans ? `${prefix} התשובה הנכונה: ${ans}` : `${prefix} הנה התשובה הנכונה`;
+    if (RECORDINGS[clip]) playClip(clip, ""); else speakHe(ans ? `${prefix} התשובה הנכונה היא ${ans}` : `${prefix} הנה התשובה הנכונה`);
     $("qNext").hidden = false;
   }
   function tickTrivia() {
@@ -330,8 +375,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     const left = trivia.deadline - Date.now();
     if (!trivia.done) {
       $("qClock").textContent = Math.max(0, Math.ceil(left / 1000));
-      $("ringArc").setAttribute("stroke-dashoffset", 201 * (1 - Math.max(0, left) / (G.QUESTION_SECONDS * 1000)));
-      $("ringArc").setAttribute("stroke", left < 15000 ? "#ff3b3b" : "#ffc83d");
+      $("ringArc").setAttribute("stroke-dashoffset", 182.2 * (1 - Math.max(0, left) / trivia.total));
+      $("ringArc").setAttribute("stroke", left < 15000 ? "#ff0004" : "#00cb83");
       if (left <= 0) revealAnswer("timeout", "נגמר הזמן!");
     }
   }
@@ -346,19 +391,25 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   // ---------- סוף המשחק ----------
   function renderEnd() {
     if (!me) return;
-    $("endMine").textContent = `${me.avatar} ${me.name}: מצאת ${me.found || 0} סביבונים וענית נכון על ${me.correct || 0} שאלות!`;
+    $("endMine").textContent = `${me.name}: מצאת ${me.found || 0} סביבונים וענית נכון על ${me.correct || 0} שאלות!`;
     const list = Object.entries(players).filter(([, p]) => p.status === "approved")
       .sort(([, a], [, b]) => (b.correct || 0) - (a.correct || 0) || (b.found || 0) - (a.found || 0));
     $("board").innerHTML = list.map(([id, p], i) => `<div class="row ${id === fb.uid ? "mine" : ""}">
-      <b>${["🥇", "🥈", "🥉"][i] || i + 1}</b><span class="f">${escapeHtml(p.avatar)}</span>
-      <span class="n">${escapeHtml(p.name)}</span><span>✅ ${p.correct || 0} · 🔍 ${p.found || 0}</span></div>`).join("");
+      <b>${["🥇", "🥈", "🥉"][i] || i + 1}</b><span class="f">${iconHTML(p.avatar)}</span>
+      <span class="n">${E(p.name)}</span><span>✅ ${p.correct || 0} · 🔍 ${p.found || 0}</span></div>`).join("");
   }
 
   // ---------- התחברות ----------
   connectFirebase().then(f => {
     fb = f;
     fb.db.ref("players/" + fb.uid).on("value", s => { me = s.val(); route(); });
-    fb.db.ref("game").on("value", s => { game = s.val() || {}; if (game.state !== "running") currentRoom = null; route(); });
+    fb.db.ref("game").on("value", s => {
+      game = s.val() || {};
+      const style = getSettings(game).iconStyle;
+      if (style !== ICON_STYLE) { window.ICON_STYLE = style; paintDeco(); paintAvatars(); lastFace = ""; }
+      if (game.state !== "running") currentRoom = null;
+      route();
+    });
     fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; if (!busy && stream) showRoom(); });
     fb.db.ref("players").on("value", s => { players = s.val() || {}; if (!$("end").hidden) renderEnd(); });
     fb.db.ref("game/audio").on("value", s => { window.RECORDINGS = s.val() || {}; });

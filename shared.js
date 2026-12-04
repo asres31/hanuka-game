@@ -3,7 +3,7 @@ window.GAME = {
   MINUTES: 16,
   QUESTION_SECONDS: 90,
   AVATARS: ["🦁", "🐼", "🦊", "🐸", "🐵", "🦄", "🐰", "🐯", "🐶", "🐱", "🐨", "🐧"],
-  SEVIVON_SVG: '<svg viewBox="0 0 140 160" aria-hidden="true"><rect x="62" y="0" width="16" height="34" rx="6" fill="#ffc83d"/><path d="M20 34h100v62L70 156 20 96z" fill="#ffc83d"/><path d="M70 34h50v62L70 156z" fill="#e0a516"/><text x="45" y="82" font-size="40" font-family="Secular One,sans-serif" fill="#0b2a6b" text-anchor="middle">נ</text><text x="95" y="82" font-size="40" font-family="Secular One,sans-serif" fill="#0b2a6b" text-anchor="middle">ג</text></svg>',
+  SEVIVON_SVG: '<svg viewBox="-6 -6 152 172" aria-hidden="true"><g stroke="#fff" stroke-width="14" stroke-linejoin="round"><rect x="60" y="0" width="20" height="36" rx="7"/><path d="M18 34h104v62L70 158 18 96z"/></g><g stroke="#201c1d" stroke-width="6" stroke-linejoin="round"><rect x="60" y="0" width="20" height="36" rx="7" fill="#c99bff"/><path d="M18 34h104v62L70 158 18 96z" fill="#d3fb4b"/><path d="M70 34h52v62L70 158z" fill="#00cb83"/></g><text x="44" y="84" font-size="42" font-weight="900" font-family="Heebo,sans-serif" fill="#201c1d" text-anchor="middle">נ</text><text x="96" y="84" font-size="42" font-weight="900" font-family="Heebo,sans-serif" fill="#201c1d" text-anchor="middle">ג</text></svg>',
 };
 
 // שאלות לגילאי 4–8. התשובה הראשונה ברשימה היא הנכונה (הסדר מתערבב במשחק).
@@ -51,11 +51,57 @@ window.QUESTIONS = [
 ];
 
 // השאלות בפועל: מה שהמנהלת ערכה (אם ערכה), אחרת ברירת המחדל. רק שאלות שלמות.
+// תשובה תקינה: יש לה אייקון, או טקסט כשהשאלה מציגה טקסט
+window.answerOk = (a, showText) => !!(a && ((a.i && a.i.trim()) || (showText && a.s && a.s.trim())));
 window.getQuestions = function (game) {
   const list = game && game.questions
     ? Object.values(game.questions).sort((a, b) => (a.order || 0) - (b.order || 0))
     : [];
-  return list.filter(q => q && q.q && Array.isArray(q.a) && q.a.length >= 2 && q.a.every(a => a && a.i));
+  return list.filter(q => q && q.q && Array.isArray(q.a) && q.a.length >= 2 && q.a.every(a => answerOk(a, q.showText)));
+};
+
+// הגדרות זמן וסגנון שהמנהלת קובעת
+window.getSettings = function (game) {
+  const st = (game && game.settings) || {};
+  return {
+    minutes: Math.min(60, Math.max(3, +st.minutes || GAME.MINUTES)),
+    qSeconds: Math.min(300, Math.max(20, +st.qSeconds || GAME.QUESTION_SECONDS)),
+    iconStyle: st.iconStyle === "native" ? "native" : "openmoji",
+  };
+};
+
+// ציור אייקון: תמונה שהועלתה, סביבון, או אימוג׳י (בסגנון מדבקות של OpenMoji, עם גיבוי לאימוג׳י של הטלפון)
+window.ICON_STYLE = "openmoji";
+window.openmojiUrl = function (emoji) {
+  let cps = Array.from(emoji).map(c => c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"));
+  if (!cps.includes("20E3")) cps = cps.filter(c => c !== "FE0F");
+  return "https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/" + cps.join("-") + ".svg";
+};
+window.iconFallback = function (img) {
+  const s = document.createElement("span"); s.className = "emo"; s.textContent = img.alt; img.replaceWith(s);
+};
+window.iconHTML = function (icon) {
+  if (!icon) return "";
+  if (icon === "SEVIVON") return GAME.SEVIVON_SVG;
+  const safe = escapeHtml(icon);
+  if (icon.startsWith("data:image/")) return `<img class="ico" src="${safe}" alt="">`;
+  if (window.ICON_STYLE === "native" || !/\p{Extended_Pictographic}|\u20E3/u.test(icon)) return `<span class="emo">${safe}</span>`;
+  return `<img class="ico" src="${openmojiUrl(icon)}" alt="${safe}" onerror="iconFallback(this)">`;
+};
+
+// הקטנת תמונה שהמנהלת מעלה לאייקון קטן (נשמר במסד הנתונים)
+window.imageToIcon = function (file, size = 160) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement("canvas"), k = Math.min(1, size / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/png"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error("bad-image")); };
+    img.src = url;
+  });
 };
 
 // ההגדרה של החדרים והסביבונים, כפי שהמנהלת קבעה

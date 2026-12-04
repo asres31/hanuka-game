@@ -3,194 +3,336 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b2a6b">
+<meta name="theme-color" content="#201c1d">
 <title>ציד הסביבונים - מנהלת</title>
-<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b2a6b;--gold:#ffc83d;--red:#ff3b3b;--green:#1fa85a;--bg:#f4f7ff;--line:#dfe6f7}
-*{box-sizing:border-box;margin:0}
+/* VOICE everyday tool with a party skin. IDEA a sticker sheet: every panel is a die-cut sticker on cream paper.
+   PICTURE the live scoreboard and the room/QR sheet. COLOUR cream ground, ink outlines, neon / purple / green / blue / orange.
+   TYPE Heebo 900 + Heebo. LAYOUT ink side menu on the right, one screen per section; phone: bottom tab bar. */
+:root{--ink:#201c1d;--blue:#0135f9;--purple:#c99bff;--green:#00cb83;--neon:#d3fb4b;--red:#ff0004;--orange:#ff653d;--cream:#f2ede4;--paper:#fffdf8;--white:#fff;--muted:#6b6466}
+*{box-sizing:border-box;margin:0;min-width:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--navy);font:16px/1.5 "Varela Round",system-ui,sans-serif;padding:0 max(4vw,14px) calc(90px + env(safe-area-inset-bottom,0px))}
-button,input{font:inherit;border:0}
+html,body{height:100%}
+body{background:var(--cream);color:var(--ink);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;border:0;color:inherit}
 button{cursor:pointer}
-header{margin:0 calc(-1*max(4vw,14px));padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,14px) 16px;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
-h1{font-family:"Secular One",sans-serif;font-size:28px;color:var(--gold);flex:1}
-#status{font-family:"Secular One",sans-serif;font-size:20px}
-#clock{font-family:"Secular One",sans-serif;font-size:34px;color:var(--gold);font-variant-numeric:tabular-nums}
-.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
-.btn{padding:12px 20px;border-radius:14px;font-family:"Secular One",sans-serif;font-size:18px;background:#dfe6f7;color:var(--navy);text-decoration:none;display:inline-block}
-.btn.go{background:var(--gold);box-shadow:0 4px 0 #b07800}
-.btn.stop{background:var(--red);color:#fff}
-.btn.ok{background:var(--green);color:#fff}
-.btn:disabled{opacity:.4;cursor:default}
-.hint{color:#b00;font-size:15px;min-height:22px}
-section{background:#fff;border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 2px 0 var(--line)}
-h2{font-family:"Secular One",sans-serif;font-size:22px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.badge{background:var(--red);color:#fff;border-radius:999px;font-size:15px;padding:0 10px}
-.sub{font-size:16px;color:#667;font-family:"Varela Round",sans-serif}
-.empty{color:#778}
-.req{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef}
-.req:first-of-type{border-top:0}
-.req .f{font-size:36px}
-.req .n{flex:1;font-family:"Secular One",sans-serif;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-table{width:100%;border-collapse:collapse}
-th{text-align:right;font-size:14px;color:#667;font-weight:normal;padding:6px}
-td{padding:8px 6px;border-top:1px solid #eef;font-size:18px}
-td.num{font-family:"Secular One",sans-serif;font-size:22px;text-align:center;width:70px}
-th.num{text-align:center}
-.who{display:flex;align-items:center;gap:8px}
-.who .f{font-size:28px}
-.x{background:none;color:#99a;font-size:18px;padding:4px 8px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.state{font-size:16px;padding:10px 14px;border-radius:12px;background:#eef3ff;margin:8px 0}
-.state.warn{background:#fff3d6}
-.state.good{background:#ddffe9}
+a{color:inherit}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:middle;object-fit:contain}
+.emo{display:inline-block;line-height:1}
 
-.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.room{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.room.fake{border-style:dashed;background:#fafbff}
-.rtop{display:flex;align-items:center;gap:8px}
-.rtop .num{font-family:"Secular One",sans-serif;background:var(--navy);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;white-space:nowrap}
-.rname{flex:1;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);min-width:0}
-.fakename{flex:1;font-family:"Secular One",sans-serif;font-size:18px;color:#778}
+/* מבנה: תפריט צד + תוכן */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+aside{background:var(--ink);color:var(--white);padding:calc(20px + env(safe-area-inset-top,0px)) 16px 20px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:46px;height:52px;flex:none}
+.brand .logo svg{width:100%;height:100%}
+.brand b{display:block;font-weight:900;font-size:22px;line-height:1;color:var(--neon)}
+.brand small{font-size:14px;color:#cfc8c9}
+nav{display:flex;flex-direction:column;gap:8px}
+.nav{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font-weight:800;font-size:18px;text-align:right;border:3px solid transparent;color:var(--white);background:none}
+.nav:hover{background:#2f2a2b}
+.nav.on{background:var(--neon);color:var(--ink);border-color:var(--white);box-shadow:4px 4px 0 var(--purple)}
+.nav .i{font-size:22px}
+.nav .count{margin-inline-start:auto;font-size:14px;background:var(--red);color:var(--white);border-radius:999px;padding:0 9px}
+.nav .count.soft{background:#3d3738;color:#ddd}
+.nav.on .count.soft{background:var(--ink);color:var(--neon)}
+.live{margin-top:auto;background:#2f2a2b;border-radius:16px;padding:12px 14px}
+.live .st{font-weight:800}
+.live .clk{font-weight:900;font-size:38px;color:var(--neon);font-variant-numeric:tabular-nums;line-height:1.1}
+main{padding:calc(24px + env(safe-area-inset-top,0px)) max(3vw,16px) 60px;display:flex;flex-direction:column;gap:18px}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-weight:900;font-size:clamp(32px,4.5vw,46px);line-height:1.02;letter-spacing:-.02em}
+h2{font-weight:900;font-size:22px;line-height:1.2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sub{font-weight:400;font-size:15px;color:var(--muted)}
+
+/* מדבקות */
+.stk{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:14px;font-weight:800;font-size:17px;background:var(--white);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);text-decoration:none;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn.go{background:var(--neon)}
+.btn.stop{background:var(--red);color:var(--white)}
+.btn.ok{background:var(--green)}
+.btn.pur{background:var(--purple)}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:3px 3px 0 var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.hint{color:var(--red);font-weight:800;font-size:15px;min-height:22px}
+.empty{color:var(--muted)}
+.state{font-size:16px;font-weight:600;padding:10px 14px;border-radius:14px;border:3px solid var(--ink);background:var(--white)}
+.state.warn{background:#ffe2a8}
+.state.good{background:#c9f5df}
+.badge{background:var(--red);color:var(--white);border-radius:999px;font-size:14px;padding:0 10px}
+.x{background:none;font-size:18px;padding:4px 8px;border-radius:10px}
+.x:hover{background:#eee6da}
+
+/* מסך ראשי */
+.hero{background:var(--blue);color:var(--white);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;align-items:center}
+.hero .clk{font-weight:900;font-size:clamp(56px,8vw,84px);line-height:1;color:var(--neon);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);font-variant-numeric:tabular-nums}
+.hero .st{font-weight:900;font-size:22px}
+.hero .hint{color:var(--neon)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .k{font-weight:800;font-size:15px}
+.stat .v{font-weight:900;font-size:40px;line-height:1.05}
+.stat .d{font-size:14px;color:var(--muted)}
+.stat:nth-child(1){background:var(--purple)}
+.stat:nth-child(2){background:var(--neon)}
+.stat:nth-child(3){background:var(--green)}
+.stat:nth-child(4){background:var(--orange)}
+.stat:nth-child(4) .d,.stat:nth-child(1) .d,.stat:nth-child(3) .d{color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.timeset{display:flex;flex-direction:column;gap:12px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trow .lab{font-weight:800}
 .stepper{display:flex;align-items:center;gap:8px}
-.stepper button{width:40px;height:40px;border-radius:50%;background:#eef3ff;font-size:22px;font-family:"Secular One",sans-serif}
-.stepper b{font-family:"Secular One",sans-serif;font-size:22px;min-width:24px;text-align:center}
+.stepper button{width:40px;height:40px;border-radius:50%;background:var(--white);border:3px solid var(--ink);font-weight:900;font-size:20px;box-shadow:2px 2px 0 var(--ink)}
+.stepper b{font-weight:900;font-size:24px;min-width:56px;text-align:center;white-space:nowrap}
+.req{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:2px dashed #e2d9cb}
+.req:first-of-type{border-top:0}
+.req .f{font-size:38px}
+.req .n{flex:1;font-weight:900;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th{text-align:right;font-size:14px;color:var(--muted);font-weight:600;padding:6px}
+td{padding:8px 6px;border-top:2px dashed #e2d9cb;font-size:18px}
+td.num{font-weight:900;font-size:24px;text-align:center;width:80px}
+th.num{text-align:center}
+tr.top1 td{background:#f1fbd0}
+.who{display:flex;align-items:center;gap:8px;font-weight:800}
+.who .f{font-size:30px}
+
+/* חדרים */
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.room{display:flex;flex-direction:column;gap:10px}
+.room.fake{background:repeating-linear-gradient(-45deg,var(--paper) 0 14px,#f3ecdf 14px 28px)}
+.rtop{display:flex;align-items:center;gap:8px}
+.num{font-weight:900;background:var(--ink);color:var(--neon);border-radius:10px;padding:2px 10px;font-size:15px;white-space:nowrap}
+.rname{flex:1;font-size:18px;font-weight:800;padding:8px 10px;border-radius:12px;border:3px solid var(--ink);background:var(--white)}
+.fakename{flex:1;font-weight:900;font-size:18px;color:var(--muted)}
 .sev{display:flex;align-items:center;gap:6px;font-size:15px}
-.sev svg{width:18px;height:21px;flex:none}
-.sev.taken{color:#99a}
+.sev .mini{width:18px;height:21px;flex:none}
+.mini svg{width:100%;height:100%}
+.sev.taken{color:var(--muted);text-decoration:line-through}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qrc{background:var(--white);border:3px solid var(--ink);border-radius:16px;padding:10px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.qrc.sevc{border-style:dashed;background:#fbffe9}
+.qrc svg{width:100%;height:auto;display:block}
+.qrc b{display:block;font-weight:900;font-size:16px;margin-top:4px}
+.qrc small{display:block;font-size:13px;color:var(--muted)}
 
-#modal{position:fixed;inset:0;z-index:30;background:rgba(11,42,107,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.mbox{background:#fff;border-radius:24px;padding:22px;width:min(440px,100%);display:flex;flex-direction:column;gap:14px;text-align:center}
-.mbox h3{font-family:"Secular One",sans-serif;font-size:24px}
-.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice button{border-radius:18px;padding:18px 8px;font-family:"Secular One",sans-serif;font-size:20px;background:#eef3ff;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:6px}
-.choice button span{font-size:42px}
-.choice button small{font-family:"Varela Round",sans-serif;font-size:14px;color:#667}
-#mName{font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);text-align:center}
-.mrow{display:flex;justify-content:center;gap:10px}
-
-.palette{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
-.palette button{width:40px;height:40px;border-radius:10px;background:#eef3ff;font-size:22px;padding:0}
-.qc{border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
-.qc.bad{border-color:var(--red)}
-.qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.qh b{font-family:"Secular One",sans-serif;min-width:28px}
-.qq{flex:1;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);min-width:0}
-.ar{display:grid;grid-template-columns:auto 64px minmax(0,1fr);align-items:center;gap:8px;padding:4px 6px;border-radius:12px;margin-top:4px}
-.ar.ok{background:#ddffe9}
+/* שאלות */
+.qc{display:flex;flex-direction:column;gap:8px}
+.qc.bad{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.qh{display:flex;align-items:center;gap:8px}
+.qh .n{font-weight:900;background:var(--ink);color:var(--neon);border-radius:10px;padding:2px 10px;font-size:15px}
+.qq{flex:1;font-size:18px;font-weight:800;padding:8px 12px;border-radius:12px;border:3px solid var(--ink);background:var(--white)}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:15px}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}
+.sw input{appearance:none;width:46px;height:26px;border-radius:999px;background:#d9d0c2;border:3px solid var(--ink);position:relative;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--white);border:2px solid var(--ink);transition:right .15s}
+.sw input:checked{background:var(--green)}
+.sw input:checked::after{right:20px}
+.ar{display:grid;grid-template-columns:auto 62px minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:2px solid transparent}
+.ar.ok{background:#d7f8e7;border-color:var(--green)}
 .ar input[type=radio]{width:22px;height:22px;accent-color:var(--green)}
-.ai{font-size:28px;text-align:center;padding:4px;border-radius:10px;border:2px solid var(--line);width:64px}
-.as{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);min-width:0}
-.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.seg{display:inline-flex;background:#eef3ff;border-radius:999px;padding:3px}
-.seg button{border-radius:999px;padding:6px 14px;font-size:15px;background:none;color:var(--navy)}
-.seg button.on{background:var(--navy);color:#fff}
-.rb{width:42px;height:42px;border-radius:50%;background:#eef3ff;font-size:17px;flex:none}
-.rb.rec-on{background:var(--red);color:#fff;animation:blink 1s infinite}
+.ib{width:62px;height:62px;border-radius:14px;border:3px solid var(--ink);background:var(--white);font-size:38px;display:flex;align-items:center;justify-content:center;padding:4px;box-shadow:2px 2px 0 var(--ink)}
+.ib svg{width:80%;height:auto}
+.ib .plus{font-size:13px;font-weight:800;line-height:1.1}
+.ib.none{background:repeating-linear-gradient(45deg,#fff 0 6px,#f1ebe0 6px 12px)}
+.as{font-size:16px;padding:9px 12px;border-radius:12px;border:3px solid var(--ink);background:var(--white)}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:2px dashed #e2d9cb}
+.seg{display:inline-flex;background:var(--white);border:3px solid var(--ink);border-radius:999px;padding:2px}
+.seg button{border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700;background:none}
+.seg button.on{background:var(--ink);color:var(--neon)}
+.rb{width:42px;height:42px;border-radius:50%;background:var(--white);border:3px solid var(--ink);font-size:16px;flex:none}
+.rb.rec-on{background:var(--red);color:var(--white);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.6}}
 .rb:disabled{opacity:.3}
-.vnote{font-size:14px;color:#667}
-.qwarn{color:var(--red);font-size:14px;margin-top:6px}
-.rec{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef}
+.vnote{font-size:14px;color:var(--muted)}
+.qwarn{color:var(--red);font-size:14px;font-weight:700}
+.rec{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:2px dashed #e2d9cb}
 .rec .t{flex:1;font-size:17px}
 
-#confirmBox{position:fixed;z-index:40;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;background:#fff;color:var(--navy);font-size:18px;padding:14px 18px;border-radius:18px;box-shadow:0 8px 30px rgba(11,42,107,.3);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+/* חלונות */
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(32,28,29,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{width:min(460px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+.mbox h3{font-weight:900;font-size:24px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice button{border-radius:18px;padding:16px 8px;font-weight:900;font-size:20px;background:var(--white);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.choice button:first-child{background:var(--neon)}
+.choice button:last-child{background:var(--purple)}
+.choice button span{font-size:42px}
+.choice button small{font-weight:400;font-size:14px}
+#mName{font-size:20px;font-weight:800;padding:12px;border-radius:14px;border:3px solid var(--ink);text-align:center}
+.mrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#picker .mbox{width:min(620px,100%);text-align:right}
+.pcat{font-weight:900;font-size:15px;margin-top:4px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.pgrid button{height:52px;border-radius:12px;background:var(--white);border:2px solid #e2d9cb;font-size:32px;display:flex;align-items:center;justify-content:center;padding:4px}
+.pgrid button:hover{border-color:var(--ink)}
+.pgrid button svg{width:80%;height:auto}
+#confirmBox{position:fixed;z-index:40;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;max-width:720px;margin:auto;font-size:18px;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--neon)}
 
-#finale{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#1d4fb8 0,var(--navy) 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow-y:auto;border-radius:0;margin:0;box-shadow:none}
-#finale h2{font-family:"Secular One",sans-serif;font-size:clamp(34px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 #b07800;display:block}
+/* מסך סיום */
+#finale{position:fixed;inset:0;z-index:50;background:var(--purple);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow-y:auto}
+#finale .t{font-weight:900;font-size:clamp(40px,8vw,80px);line-height:1;color:var(--neon);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink)}
 #winners{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
-.win{display:flex;flex-direction:column;align-items:center}
-.win .f{font-size:clamp(80px,16vw,140px);line-height:1;animation:bob 1.6s ease-in-out infinite}
-.win .n{font-family:"Secular One",sans-serif;font-size:clamp(28px,5vw,44px)}
-.win .s{font-size:20px;opacity:.9}
-@keyframes bob{50%{transform:translateY(-14px) rotate(-6deg)}}
-#thanks{font-size:clamp(20px,3vw,28px);max-width:720px;line-height:1.45}
+.win{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--white);border:3px solid var(--ink);border-radius:28px;box-shadow:7px 7px 0 var(--ink);padding:18px 26px;transform:rotate(-2deg)}
+.win .f{font-size:clamp(80px,14vw,130px);line-height:1;animation:bob 1.6s ease-in-out infinite}
+.win .n{font-weight:900;font-size:clamp(28px,5vw,44px)}
+.win .s{font-size:19px;font-weight:700}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-6deg)}}
+#thanks{font-size:clamp(20px,3vw,28px);font-weight:800;max-width:720px;line-height:1.4;background:var(--white);border:3px solid var(--ink);border-radius:22px;padding:14px 20px;box-shadow:5px 5px 0 var(--ink)}
 #everyone{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:800px}
-#everyone span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 16px;font-size:20px}
-@media(prefers-reduced-motion:reduce){.win .f{animation:none}}
-@media(max-width:520px){td,th{padding:6px 3px}td.num{width:48px;font-size:19px}}
+#everyone span{background:var(--neon);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:19px;font-weight:800}
+
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:20;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));flex-direction:row;gap:6px}
+  .brand,.live{display:none}
+  nav{flex-direction:row;flex:1;gap:6px}
+  .nav{flex:1;flex-direction:column;gap:0;padding:6px 4px;font-size:13px;text-align:center;position:relative}
+  .nav .count{position:absolute;top:2px;left:8px;font-size:11px;padding:0 6px}
+  main{padding-bottom:110px}
+  #confirmBox{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.win .f,.rb.rec-on{animation:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>מסך המנהלת</h1>
-  <span id="status">מתחבר...</span>
-  <span id="clock">16:00</span>
-</header>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo" id="brandLogo"></div><div><b>ציד הסביבונים</b><small>מסך המנהלת</small></div></div>
+    <nav>
+      <button class="nav" data-view="main"><span class="i">🏠</span>מסך ראשי<span class="count" id="navPend" hidden></span></button>
+      <button class="nav" data-view="questions"><span class="i">❓</span>שאלות<span class="count soft" id="navQ"></span></button>
+      <button class="nav" data-view="rooms"><span class="i">🚪</span>חדרים<span class="count soft" id="navR"></span></button>
+    </nav>
+    <div class="live"><div class="st" id="sideStatus">מתחבר...</div><div class="clk" id="sideClock">16:00</div></div>
+  </aside>
 
-<div class="ctrl">
-  <button class="btn go" id="start">▶ התחלת משחק (16 דקות)</button>
-  <button class="btn stop" id="stop">⏹ סיום עכשיו</button>
-  <button class="btn" id="newGame">🔄 סיבוב חדש</button>
-  <button class="btn" id="fullReset">🧹 איפוס מלא</button>
+  <main>
+    <!-- ===== מסך ראשי ===== -->
+    <section id="v-main" class="view">
+      <div class="stk hero">
+        <div class="clk" id="clock">16:00</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="st" id="status">מתחבר...</div>
+          <div class="tools">
+            <button class="btn go" id="start">▶ התחלת משחק</button>
+            <button class="btn stop" id="stop">⏹ סיום עכשיו</button>
+            <button class="btn" id="newGame">🔄 סיבוב חדש</button>
+            <button class="btn" id="fullReset">🧹 איפוס מלא</button>
+          </div>
+          <p class="hint" id="startHint"></p>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:18px">
+        <div class="stk stat"><span class="k">🚪 חדרים</span><span class="v" id="stRooms">0</span><span class="d" id="stRoomsD"></span></div>
+        <div class="stk stat"><span class="k">🌀 סביבונים</span><span class="v" id="stSev">0</span><span class="d" id="stSevD"></span></div>
+        <div class="stk stat"><span class="k">❓ שאלות מוכנות</span><span class="v" id="stQ">0</span><span class="d" id="stQD"></span></div>
+        <div class="stk stat"><span class="k">⏱️ זמן משחק</span><span class="v" id="stT">16</span><span class="d" id="stTD"></span></div>
+      </div>
+      <div class="cols" style="margin-top:18px">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="stk">
+            <h2>בקשות הצטרפות <span class="badge" id="pendN" hidden></span></h2>
+            <div id="pending"></div>
+          </div>
+          <div class="stk">
+            <h2>🏆 טבלת ניקוד</h2>
+            <div style="overflow-x:auto">
+              <table><thead><tr><th>שחקן</th><th class="num">סביבונים</th><th class="num">נכון ✅</th><th></th></tr></thead>
+              <tbody id="scores"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="stk timeset">
+          <h2>⏱️ זמנים</h2>
+          <div class="trow"><span class="lab">משך המשחק</span><div class="stepper"><button data-set="minutes" data-d="-1" aria-label="פחות">−</button><b id="setMin">16 דק׳</b><button data-set="minutes" data-d="1" aria-label="יותר">+</button></div></div>
+          <div class="trow"><span class="lab">זמן לענות על שאלה</span><div class="stepper"><button data-set="qSeconds" data-d="-10" aria-label="פחות">−</button><b id="setSec">90 שנ׳</b><button data-set="qSeconds" data-d="10" aria-label="יותר">+</button></div></div>
+          <p class="empty" id="setNote" style="font-size:14px">אפשר לשנות לפני שמתחילים את המשחק.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== שאלות ===== -->
+    <section id="v-questions" class="view" hidden>
+      <div class="vh"><h1>שאלות טריוויה</h1><span class="sub" id="qCount"></span></div>
+      <div class="stk" style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+        <div class="tools">
+          <button class="btn go" id="qAdd">➕ הוספת שאלה</button>
+          <button class="btn" id="qSample">✨ השלמת שאלות לפי מספר הסביבונים</button>
+        </div>
+        <div class="opts"><span>סגנון אייקונים:</span>
+          <span class="seg"><button data-style="openmoji">מדבקות</button><button data-style="native">אימוג׳י של הטלפון</button></span>
+        </div>
+        <p class="empty" style="font-size:14px">בכל תשובה לוחצים על הריבוע כדי לבחור אייקון, להעלות תמונה או להוריד אייקון. מסמנים בעיגול את התשובה הנכונה. הכל נשמר לבד.</p>
+      </div>
+      <div id="qEdit" style="display:flex;flex-direction:column;gap:16px;margin-top:16px"></div>
+      <div class="tools" style="margin-top:14px"><button class="btn go" id="qAdd2" hidden>➕ הוספת שאלה</button></div>
+      <div class="stk" style="margin-top:18px">
+        <h2>💬 משפטי עידוד <span class="sub">(לא חובה, אם לא מקליטים יש הקראה אוטומטית)</span></h2>
+        <p class="hint" id="recWarn" hidden></p>
+        <div id="phrases"></div>
+      </div>
+    </section>
+
+    <!-- ===== חדרים ===== -->
+    <section id="v-rooms" class="view" hidden>
+      <div class="vh"><h1>חדרים וסביבונים</h1><span class="sub" id="roomSum"></span></div>
+      <div class="tools" style="margin-top:14px">
+        <button class="btn" id="addRoom">➕ הוספת חדר</button>
+        <button class="btn go" id="define">⚙️ הגדר משחק</button>
+        <a class="btn pur" id="printLink" href="codes.html" target="_blank" hidden>🖨️ דף הדפסה</a>
+      </div>
+      <div class="state" id="setupState" style="margin-top:14px"></div>
+      <div class="rooms" id="rooms" style="margin-top:16px"></div>
+      <div class="stk" id="qrBox" style="margin-top:18px" hidden>
+        <h2>🔳 קודי QR <span class="sub">שלטים מדביקים בכניסה לחדר, סביבונים מחביאים בחדר</span></h2>
+        <div class="qrgrid" id="qrGrid"></div>
+      </div>
+    </section>
+  </main>
 </div>
-<p class="hint" id="startHint"></p>
-<div id="confirmBox" hidden><span id="confirmText"></span> <button class="btn stop" id="yes">כן</button> <button class="btn" id="no">ביטול</button></div>
 
-<section>
-  <h2>בקשות הצטרפות <span class="badge" id="pendN" hidden></span></h2>
-  <div id="pending"></div>
-</section>
+<div id="confirmBox" class="stk" hidden><span id="confirmText"></span> <button class="btn stop" id="yes">כן</button> <button class="btn" id="no">ביטול</button></div>
 
-<section>
-  <h2>טבלת ניקוד</h2>
-  <div style="overflow-x:auto">
-    <table><thead><tr><th>שחקן</th><th class="num">סביבונים</th><th class="num">נכון ✅</th><th></th></tr></thead>
-    <tbody id="scores"></tbody></table>
-  </div>
-</section>
-
-<section>
-  <h2>🏠 חדרים וסביבונים <span class="sub" id="roomSum"></span></h2>
-  <div class="rooms" id="rooms"></div>
-  <div class="tools">
-    <button class="btn" id="addRoom">➕ הוספת חדר</button>
-    <button class="btn go" id="define">⚙️ הגדר משחק</button>
-    <a class="btn" id="printLink" href="codes.html" target="_blank" hidden>🖨️ לדף השלטים להדפסה</a>
-  </div>
-  <div class="state" id="setupState"></div>
-</section>
-
-<section>
-  <h2>❓ שאלות טריוויה <span class="sub" id="qCount"></span></h2>
-  <p class="empty" style="margin-bottom:6px">לכל שאלה: כותבים את השאלה, בוחרים 3 תשובות כאייקונים (אימוג׳י), מסמנים בעיגול את הנכונה, ובוחרים איך השאלה תושמע: 🎙️ הקלטה שלך או 🤖 הקראה אוטומטית. הכל נשמר לבד.</p>
-  <div class="tools">
-    <button class="btn go" id="qAdd">➕ הוספת שאלה</button>
-    <button class="btn" id="qSample">✨ השלמת שאלות לפי מספר הסביבונים</button>
-  </div>
-  <p class="empty" style="font-size:14px">אייקונים מוכנים: לוחצים על תיבת אייקון ואז על אחד מאלה</p>
-  <div class="palette" id="palette"></div>
-  <div id="qEdit"></div>
-  <button class="btn go" id="qAdd2" hidden>➕ הוספת שאלה</button>
-</section>
-
-<section>
-  <h2>💬 משפטי עידוד <span class="sub">(לא חובה, אם לא מקליטים יש הקראה אוטומטית)</span></h2>
-  <p class="hint" id="recWarn" hidden></p>
-  <div id="phrases"></div>
-</section>
-
-<div id="modal" hidden>
-  <div class="mbox" id="mStep1">
+<div id="modal" class="overlay" hidden>
+  <div class="stk mbox" id="mStep1">
     <h3>איזה חדר זה?</h3>
     <div class="choice">
       <button id="mReal"><span>🏠</span>חדר אמיתי<small>מחביאים בו סביבונים</small></button>
       <button id="mFake"><span>🎭</span>חדר פקטיבי<small>שלט לבלבול, תמיד "קר"</small></button>
     </div>
-    <button class="btn" id="mCancel1">ביטול</button>
+    <div class="mrow"><button class="btn" id="mCancel1">ביטול</button></div>
   </div>
-  <div class="mbox" id="mStep2" hidden>
+  <div class="stk mbox" id="mStep2" hidden>
     <h3>🏠 חדר אמיתי</h3>
     <input id="mName" maxlength="20" placeholder="שם החדר (למשל: הסלון)">
-    <p>כמה סביבונים מחביאים בחדר?</p>
+    <p style="font-weight:800">כמה סביבונים מחביאים בחדר?</p>
     <div class="stepper" style="justify-content:center"><button id="mMinus">−</button><b id="mCount">2</b><button id="mPlus">+</button></div>
     <div class="mrow"><button class="btn go" id="mSave">שמירה</button><button class="btn" id="mCancel2">ביטול</button></div>
   </div>
 </div>
 
+<div id="picker" class="overlay" hidden>
+  <div class="stk mbox">
+    <h3>בחירת אייקון</h3>
+    <div class="tools">
+      <label class="btn pur" style="cursor:pointer">📷 העלאת תמונה<input type="file" id="pUpload" accept="image/*" hidden></label>
+      <button class="btn" id="pNone">🚫 בלי אייקון</button>
+      <button class="btn" id="pClose">סגירה</button>
+    </div>
+    <p class="hint" id="pMsg" hidden></p>
+    <div id="pCats"></div>
+  </div>
+</div>
+
 <section id="finale" hidden>
-  <h2 id="winTitle">🏆 המנצח!</h2>
+  <div class="t" id="winTitle">🏆 המנצח!</div>
   <div id="winners"></div>
   <p id="thanks">כל הכבוד לכל המשתתפים! תודה על ההשתתפות ועל המאמץ שהשקעתם. כולכם גיבורי חנוכה אמיתיים! 🕎</p>
   <div id="everyone"></div>
@@ -200,37 +342,51 @@ th.num{text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=8"></script>
-<script src="shared.js?v=8"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="firebase-config.js?v=9"></script>
+<script src="shared.js?v=9"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
   let fb, game = {}, players = {}, claims = {}, pendingAction = null;
-  let recorder = null, recId = null, recTimer = null, finaleShownFor = null;
-  let fillMsg = "";
+  let recorder = null, recId = null, recTimer = null, finaleShownFor = null, fillMsg = "";
   const rid = p => p + Math.random().toString(36).slice(2, 8);
+  $("brandLogo").innerHTML = G.SEVIVON_SVG;
+
+  // ---------- ניווט ----------
+  const VIEWS = ["main", "questions", "rooms"];
+  function go() {
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "main";
+    VIEWS.forEach(x => $("v-" + x).hidden = x !== v);
+    document.querySelectorAll(".nav[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  }
+  document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => { location.hash = b.dataset.view; window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", go); go();
 
   function confirmDo(text, fn) { pendingAction = fn; $("confirmText").textContent = text; $("confirmBox").hidden = false; }
   $("yes").onclick = () => { $("confirmBox").hidden = true; pendingAction && pendingAction(); };
   $("no").onclick = () => { $("confirmBox").hidden = true; };
 
   const running = () => game.state === "running" && fb && game.endsAt > fb.now();
+  const sevivonTotal = () => getSetup(game).rooms.filter(r => !r.fake).reduce((n, r) => n + (r.count || 0), 0);
 
-  // ---------- ראש המסך והתחלה ----------
+  // ---------- ראש ומסך ראשי ----------
   function startProblem() {
     const st = getSetup(game);
-    if (!st.rooms.some(r => !r.fake)) return "כדי להתחיל: מוסיפים לפחות חדר אמיתי אחד.";
-    if (!st.definedAt) return "כדי להתחיל: לוחצים על ⚙️ הגדר משחק ומדפיסים את השלטים.";
+    if (!st.rooms.some(r => !r.fake)) return "כדי להתחיל: מוסיפים לפחות חדר אמיתי אחד (במסך חדרים).";
+    if (!st.definedAt) return "כדי להתחיל: לוחצים על ⚙️ הגדר משחק במסך חדרים ומדפיסים את השלטים.";
     if (st.dirty) return "שיניתם חדרים: לוחצים שוב על ⚙️ הגדר משחק ומדפיסים מחדש.";
-    if (!getQuestions(game).length) return "כדי להתחיל: מוסיפים לפחות שאלה אחת.";
+    if (!getQuestions(game).length) return "כדי להתחיל: מוסיפים לפחות שאלה אחת (במסך שאלות).";
     return "";
   }
   function renderTop() {
     if (!fb) return;
-    const r = running();
-    const left = r ? game.endsAt - fb.now() : G.MINUTES * 60000;
-    $("clock").textContent = fmtTime(game.state === "running" && !r ? 0 : left);
-    $("status").textContent = r ? "🟢 המשחק רץ" : game.state === "running" ? "🏁 המשחק נגמר" : "⏳ ממתינים להתחלה";
+    const r = running(), set = getSettings(game);
+    const left = r ? game.endsAt - fb.now() : set.minutes * 60000;
+    const t = fmtTime(game.state === "running" && !r ? 0 : left);
+    const st = r ? "🟢 המשחק רץ" : game.state === "running" ? "🏁 המשחק נגמר" : "⏳ ממתינים להתחלה";
+    $("clock").textContent = $("sideClock").textContent = t;
+    $("status").textContent = $("sideStatus").textContent = st;
     const prob = game.state === "running" ? "" : startProblem();
     $("start").disabled = game.state === "running" || !!prob;
     $("startHint").textContent = prob;
@@ -241,19 +397,45 @@ th.num{text-align:center}
   }
   setInterval(renderTop, 500);
 
+  function renderStats() {
+    const st = getSetup(game), set = getSettings(game);
+    const real = st.rooms.filter(r => !r.fake), sev = sevivonTotal(), qn = getQuestions(game).length;
+    $("stRooms").textContent = st.rooms.length;
+    $("stRoomsD").textContent = st.rooms.length ? `${real.length} אמיתיים · ${st.rooms.length - real.length} פקטיביים` : "עוד אין חדרים";
+    $("stSev").textContent = sev;
+    $("stSevD").textContent = st.definedAt && !st.dirty ? `${Object.keys(claims).length} כבר נמצאו` : "המשחק עוד לא הוגדר";
+    $("stQ").textContent = qn;
+    $("stQD").textContent = sev ? (qn >= sev ? "יש שאלה לכל סביבון" : `חסרות ${sev - qn} שאלות`) : "";
+    $("stT").textContent = set.minutes + " דק׳";
+    $("stTD").textContent = `${set.qSeconds} שניות לכל שאלה`;
+    $("setMin").textContent = set.minutes + " דק׳";
+    $("setSec").textContent = set.qSeconds + " שנ׳";
+    const lock = game.state === "running";
+    document.querySelectorAll("[data-set]").forEach(b => b.disabled = lock);
+    $("setNote").textContent = lock ? "אי אפשר לשנות זמנים באמצע משחק." : "אפשר לשנות לפני שמתחילים את המשחק.";
+    $("navQ").textContent = qn; $("navR").textContent = st.rooms.length;
+    document.querySelectorAll(".seg [data-style]").forEach(b => b.classList.toggle("on", b.dataset.style === set.iconStyle));
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-set]"); if (!b || !fb || game.state === "running") return;
+    const set = getSettings(game), k = b.dataset.set;
+    const v = k === "minutes" ? Math.min(60, Math.max(3, set.minutes + +b.dataset.d)) : Math.min(300, Math.max(20, set.qSeconds + +b.dataset.d));
+    fb.db.ref("game/settings/" + k).set(v);
+  });
+
   // ---------- שחקנים ----------
   function renderPlayers() {
     const all = Object.entries(players);
     const pend = all.filter(([, p]) => p.status === "pending");
-    $("pendN").hidden = !pend.length; $("pendN").textContent = pend.length;
+    $("pendN").hidden = $("navPend").hidden = !pend.length; $("pendN").textContent = $("navPend").textContent = pend.length;
     $("pending").innerHTML = pend.length ? pend.map(([id, p]) => `<div class="req">
-      <span class="f">${E(p.avatar)}</span><span class="n">${E(p.name)}</span>
+      <span class="f">${iconHTML(p.avatar)}</span><span class="n">${E(p.name)}</span>
       <button class="btn ok" data-ok="${E(id)}">אישור</button><button class="btn" data-no="${E(id)}">דחייה</button></div>`).join("")
-      : '<p class="empty">אין בקשות חדשות</p>';
+      : '<p class="empty">אין בקשות חדשות. שחקנים נכנסים מהקישור של המשחק.</p>';
     const ok = all.filter(([, p]) => p.status === "approved")
       .sort(([, a], [, b]) => (b.correct || 0) - (a.correct || 0) || (b.found || 0) - (a.found || 0));
-    $("scores").innerHTML = ok.length ? ok.map(([id, p], i) => `<tr>
-      <td><span class="who"><b>${["🥇", "🥈", "🥉"][i] || i + 1}</b><span class="f">${E(p.avatar)}</span>${E(p.name)}</span></td>
+    $("scores").innerHTML = ok.length ? ok.map(([id, p], i) => `<tr class="${i === 0 && (p.correct || p.found) ? "top1" : ""}">
+      <td><span class="who"><b>${["🥇", "🥈", "🥉"][i] || i + 1}</b><span class="f">${iconHTML(p.avatar)}</span>${E(p.name)}</span></td>
       <td class="num">${p.found || 0}</td><td class="num">${p.correct || 0}</td>
       <td><button class="x" data-del="${E(id)}" aria-label="הסרה">✕</button></td></tr>`).join("")
       : '<tr><td colspan="4" class="empty">עוד אין שחקנים מאושרים</td></tr>';
@@ -261,30 +443,43 @@ th.num{text-align:center}
 
   // ---------- חדרים ----------
   const markDirty = () => { if (getSetup(game).definedAt) fb.db.ref("game/setup/dirty").set(true); };
+  const qrSvg = data => { const q = qrcode(0, "M"); q.addData(data); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); };
+  let lastQrSig = "";
   function renderRooms() {
     const st = getSetup(game), focused = document.activeElement && document.activeElement.dataset.rname;
-    const real = st.rooms.filter(r => !r.fake), total = real.reduce((n, r) => n + (r.count || 0), 0);
-    $("roomSum").textContent = st.rooms.length ? `(${real.length} אמיתיים, ${st.rooms.length - real.length} פקטיביים, ${total} סביבונים)` : "";
+    const real = st.rooms.filter(r => !r.fake), total = sevivonTotal();
+    $("roomSum").textContent = st.rooms.length ? `${real.length} אמיתיים · ${st.rooms.length - real.length} פקטיביים · ${total} סביבונים` : "";
     const s = $("setupState");
-    $("printLink").hidden = !st.definedAt;
-    if (!st.definedAt) { s.className = "state"; s.textContent = "אחרי שמוסיפים את כל החדרים, לוחצים על ⚙️ הגדר משחק, ואז נוצרים קודי ה-QR להדפסה."; }
+    $("printLink").hidden = !st.definedAt || st.dirty;
+    if (!st.definedAt) { s.className = "state"; s.textContent = "מוסיפים את כל החדרים, ואז לוחצים על ⚙️ הגדר משחק. ברגע הזה נוצרים קודי ה-QR להדפסה, ונוספות שאלות לפי מספר הסביבונים."; }
     else if (st.dirty) { s.className = "state warn"; s.textContent = "⚠️ שיניתם חדרים אחרי ההגדרה. לוחצים שוב על ⚙️ הגדר משחק ומדפיסים מחדש (הקודים מתחלפים)."; }
     else { s.className = "state good"; s.textContent = `✅ המשחק מוגדר: ${st.rooms.length} שלטי חדרים ו-${Object.keys(st.cards).length} כרטיסי סביבון מוכנים להדפסה.` + fillMsg; }
+    // קודי QR
+    const sig = st.definedAt + ":" + st.dirty + ":" + st.rooms.map(r => r.id + r.name).join();
+    if (sig !== lastQrSig) {
+      lastQrSig = sig;
+      $("qrBox").hidden = !st.definedAt || st.dirty;
+      if (st.definedAt && !st.dirty) {
+        const cards = Object.entries(st.cards).sort(([, a], [, b]) => a.num - b.num);
+        $("qrGrid").innerHTML = st.rooms.map(r => `<div class="qrc">${qrSvg("HANUKA:ROOM:" + r.id)}<b>🏠 שלט ${r.num}</b><small>${r.fake ? "🎭 פקטיבי" : E(r.name)}</small></div>`).join("")
+          + cards.map(([id, c]) => { const r = st.roomById[c.room]; return `<div class="qrc sevc">${qrSvg("HANUKA:SEVIVON:" + id)}<b>סביבון ${c.num}</b><small>ב${r ? E(r.name) : "?"}</small></div>`; }).join("");
+      }
+    }
     if (focused) return;
     $("rooms").innerHTML = st.rooms.length ? st.rooms.map(r => {
       const cards = Object.entries(st.cards).filter(([, c]) => c.room === r.id).sort(([, a], [, b]) => a.num - b.num);
-      return `<div class="room ${r.fake ? "fake" : ""}">
+      return `<div class="stk room ${r.fake ? "fake" : ""}">
         <div class="rtop"><span class="num">שלט ${r.num}</span>
           ${r.fake ? '<span class="fakename">🎭 חדר פקטיבי</span>' : `<input class="rname" data-rname="${E(r.id)}" value="${E(r.name || "")}" maxlength="20" placeholder="שם החדר">`}
           <button class="x" data-rdel="${E(r.id)}" aria-label="מחיקת חדר">🗑</button></div>
-        ${r.fake ? '<span class="empty" style="font-size:14px">מי שסורק את השלט הזה יקבל "קר"</span>' : `<div class="stepper"><span>סביבונים:</span>
-          <button data-rstep="${E(r.id)}" data-d="-1" aria-label="פחות">−</button><b>${r.count || 0}</b><button data-rstep="${E(r.id)}" data-d="1" aria-label="יותר">+</button></div>`}
+        ${r.fake ? '<span class="empty" style="font-size:14px">מי שסורק את השלט הזה יקבל "קר"</span>' : `<div class="trow"><span class="lab">סביבונים</span><div class="stepper">
+          <button data-rstep="${E(r.id)}" data-d="-1" aria-label="פחות">−</button><b style="min-width:30px">${r.count || 0}</b><button data-rstep="${E(r.id)}" data-d="1" aria-label="יותר">+</button></div></div>`}
         ${!st.dirty ? cards.map(([sid, c]) => {
           const cl = claims[sid], p = cl && players[cl.by];
-          return `<div class="sev ${cl ? "taken" : ""}">${G.SEVIVON_SVG}<span>סביבון ${c.num}: ${cl ? `נמצא ע״י ${p ? E(p.avatar + " " + p.name) : "שחקן"}` : "עוד מוחבא"}</span></div>`;
+          return `<div class="sev ${cl ? "taken" : ""}"><i class="mini">${G.SEVIVON_SVG}</i><span>סביבון ${c.num}: ${cl ? `נמצא ע״י ${p ? E(p.name) : "שחקן"}` : "עוד מוחבא"}</span></div>`;
         }).join("") : ""}
       </div>`;
-    }).join("") : '<p class="empty">עוד אין חדרים. לוחצים על ➕ הוספת חדר.</p>';
+    }).join("") : '<div class="stk empty">עוד אין חדרים. לוחצים על ➕ הוספת חדר.</div>';
   }
   $("rooms").addEventListener("change", e => {
     const id = e.target.dataset.rname; if (!id || !fb) return;
@@ -300,7 +495,6 @@ th.num{text-align:center}
     if (b.dataset.rdel) confirmDo("למחוק את החדר?", () => { fb.db.ref("game/setup/rooms/" + b.dataset.rdel).remove(); markDirty(); });
   });
 
-  // חלון הוספת חדר
   let mCount = 2;
   const openModal = () => { $("mStep1").hidden = false; $("mStep2").hidden = true; $("modal").hidden = false; };
   const closeModal = () => { $("modal").hidden = true; };
@@ -320,33 +514,30 @@ th.num{text-align:center}
     addRoom({name, fake: false, count: mCount});
   };
 
-  // הגדר משחק: יוצר כרטיסי סביבון עם קודים חדשים
   $("define").onclick = () => {
     if (!fb) return;
     const st = getSetup(game), real = st.rooms.filter(r => !r.fake && r.count > 0);
     if (!real.length) { $("setupState").className = "state warn"; $("setupState").textContent = "צריך לפחות חדר אמיתי אחד עם סביבונים."; return; }
     if (running()) { $("setupState").className = "state warn"; $("setupState").textContent = "אי אפשר להגדיר מחדש באמצע משחק."; return; }
-    const go = async () => {
+    const doIt = async () => {
       const ids = []; real.forEach(r => { for (let i = 0; i < r.count; i++) ids.push({id: rid("c"), room: r.id}); });
       const nums = ids.map((_, i) => i + 1).sort(() => Math.random() - .5);
       const cards = {}; ids.forEach((c, i) => { cards[c.id] = {room: c.room, num: nums[i]}; });
       await fb.db.ref().update({"game/setup/cards": cards, "game/setup/definedAt": fb.now(), "game/setup/dirty": false, sevivons: null});
       const added = fillQuestions(ids.length);
-      fillMsg = added ? ` נוספו אוטומטית ${added} שאלות חנוכה (שאלה לכל סביבון), ואפשר לערוך אותן למטה.` : "";
-      if (qs.length < ids.length) fillMsg += ` שימו לב: יש ${ids.length} סביבונים ורק ${qs.length} שאלות, כדאי להוסיף עוד שאלות.`;
-      renderRooms();
+      fillMsg = added ? ` נוספו אוטומטית ${added} שאלות חנוכה (שאלה לכל סביבון), ואפשר לערוך אותן במסך שאלות.` : "";
+      if (qs.length < ids.length) fillMsg += ` שימו לב: יש ${ids.length} סביבונים ורק ${qs.length} שאלות.`;
+      lastQrSig = ""; renderRooms();
     };
-    if (st.definedAt) confirmDo("להגדיר מחדש? כל הקודים יתחלפו וצריך להדפיס שוב.", go); else go();
+    if (st.definedAt) confirmDo("להגדיר מחדש? כל הקודים יתחלפו וצריך להדפיס שוב.", doIt); else doIt();
   };
 
   // ---------- שאלות ----------
-  const PAL = "🍩 🕎 🕯️ 🔥 🪙 🫒 🫙 🍓 🥔 🍫 🧀 🍉 🍦 🍕 ❄️ ☀️ 🌙 🌈 🎁 🎶 🛡️ 👑 ⭐ 🏛️ 🪟 🧸 🎭 🍎 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟".split(" ");
-  $("palette").innerHTML = PAL.map(x => `<button type="button" data-pal="${x}">${x}</button>`).join("");
-  let qs = [], lastQJson = "", lastIcon = null;
-  const normQ = q => ({id: q.id, q: q.q || "", voice: q.voice === "rec" ? "rec" : "auto",
+  let qs = [], lastQJson = "";
+  const normQ = q => ({id: q.id, q: q.q || "", voice: q.voice === "rec" ? "rec" : "auto", showText: !!q.showText,
     a: [0, 1, 2].map(j => ({i: (q.a && q.a[j] && q.a[j].i) || "", s: (q.a && q.a[j] && q.a[j].s) || ""}))});
-  const qOk = q => q.q.trim() && q.a.every(a => a.i.trim());
-  const qSig = list => JSON.stringify(list) + Object.keys(game.audio || {}).join();
+  const qOk = q => q.q.trim() && q.a.every(a => answerOk(a, q.showText));
+  const qSig = list => JSON.stringify(list) + Object.keys(game.audio || {}).join() + ICON_STYLE;
   function loadQs(force) {
     const src = game.questions ? Object.values(game.questions).sort((a, b) => (a.order || 0) - (b.order || 0)) : [];
     const next = src.map(normQ), j = qSig(next);
@@ -358,36 +549,37 @@ th.num{text-align:center}
     const obj = {};
     qs.forEach((q, i) => { obj[q.id] = {...normQ(q), order: i}; });
     lastQJson = qSig(qs.map(normQ));
-    $("qCount").textContent = `(${qs.filter(qOk).length} שאלות מוכנות)`;
     return fb.db.ref("game/questions").set(qs.length ? obj : null);
   }
   function voiceRow(q) {
     const has = game.audio && game.audio[q.id];
     const seg = `<span class="seg"><button data-voice="rec" class="${q.voice === "rec" ? "on" : ""}">🎙️ הקלטה שלי</button><button data-voice="auto" class="${q.voice === "auto" ? "on" : ""}">🤖 הקראה אוטומטית</button></span>`;
-    if (q.voice === "auto") return `${seg}<button class="rb" data-tts="${E(q.id)}" aria-label="לשמוע">🔊</button>`;
+    if (q.voice === "auto") return `${seg}<button class="rb" data-tts="1" aria-label="לשמוע">🔊</button>`;
     return `${seg}<button class="rb ${recId === q.id ? "rec-on" : ""}" data-rec="${E(q.id)}" aria-label="הקלטה">${recId === q.id ? "⏹" : "⏺"}</button>
       <button class="rb" data-play="${E(q.id)}" ${has ? "" : "disabled"} aria-label="השמעה">▶</button>
       <button class="rb" data-delrec="${E(q.id)}" ${has ? "" : "disabled"} aria-label="מחיקת הקלטה">🗑</button>
       <span class="vnote">${recId === q.id ? "מקליטים... לחצו ⏹ בסוף" : has ? "✅ הוקלט" : "עוד לא הוקלט (עד אז תהיה הקראה אוטומטית)"}</span>`;
   }
   function renderQs() {
-    const need = sevivonTotal();
-    $("qCount").textContent = qs.length || need ? `(${qs.filter(qOk).length} שאלות מוכנות${need ? ` · ${need} סביבונים במשחק` : ""})` : "";
+    const ready = qs.filter(qOk).length, need = sevivonTotal();
+    $("qCount").textContent = qs.length || need ? `${ready} שאלות מוכנות${need ? ` · ${need} סביבונים במשחק` : ""}` : "";
     $("qAdd2").hidden = qs.length < 3;
-    $("qEdit").innerHTML = qs.length ? qs.map((q, n) => `<div class="qc ${qOk(q) ? "" : "bad"}" data-qid="${E(q.id)}">
-      <div class="qh"><b>${n + 1}</b><input class="qq" data-f="q" value="${E(q.q)}" placeholder="כתבו כאן את השאלה"><button class="x" data-qdel="${E(q.id)}" aria-label="מחיקת שאלה">🗑</button></div>
-      ${q.a.map((a, j) => `<label class="ar ${j === 0 ? "ok" : ""}"><input type="radio" name="c-${E(q.id)}" data-correct="${j}" ${j === 0 ? "checked" : ""} aria-label="תשובה נכונה">
-        <input class="ai" data-f="i" data-j="${j}" value="${E(a.i)}" placeholder="🙂">
-        <input class="as" data-f="s" data-j="${j}" value="${E(a.s)}" placeholder="${j === 0 ? "מה מוקרא (למשל: סופגנייה)" : "שם התשובה"}"></label>`).join("")}
+    $("qEdit").innerHTML = qs.length ? qs.map((q, n) => `<div class="stk qc ${qOk(q) ? "" : "bad"}" data-qid="${E(q.id)}">
+      <div class="qh"><span class="n">${n + 1}</span><input class="qq" data-f="q" value="${E(q.q)}" placeholder="כתבו כאן את השאלה"><button class="x" data-qdel="1" aria-label="מחיקת שאלה">🗑</button></div>
+      <div class="opts"><label class="sw"><input type="checkbox" data-showtext ${q.showText ? "checked" : ""}>להציג טקסט בתשובות</label></div>
+      ${q.a.map((a, j) => `<div class="ar ${j === 0 ? "ok" : ""}"><input type="radio" name="c-${E(q.id)}" data-correct="${j}" ${j === 0 ? "checked" : ""} aria-label="תשובה נכונה">
+        <button class="ib ${a.i ? "" : "none"}" data-pick="${j}" aria-label="בחירת אייקון">${a.i ? iconHTML(a.i) : '<span class="plus">＋<br>אייקון</span>'}</button>
+        <input class="as" data-f="s" data-j="${j}" value="${E(a.s)}" placeholder="${q.showText ? "הטקסט שיוצג בתשובה" : (j === 0 ? "מה מוקרא כשמראים את התשובה" : "שם התשובה (לא מוצג)")}"></div>`).join("")}
       <div class="voice">${voiceRow(q)}</div>
-      ${qOk(q) ? "" : '<p class="qwarn">שאלה לא שלמה: היא לא תופיע במשחק עד שימלאו שאלה ו-3 אייקונים</p>'}
-    </div>`).join("") : '<p class="empty">עוד אין שאלות. כשלוחצים על ⚙️ הגדר משחק, נוספות אוטומטית שאלות חנוכה לפי מספר הסביבונים. אפשר גם להוסיף שאלה בעצמך.</p>';
+      ${qOk(q) ? "" : `<p class="qwarn">שאלה לא שלמה: צריך שאלה, ולכל תשובה אייקון${q.showText ? " או טקסט" : ""}. עד אז היא לא תופיע במשחק.</p>`}
+    </div>`).join("") : '<div class="stk empty">עוד אין שאלות. כשלוחצים על ⚙️ הגדר משחק (במסך חדרים), נוספות אוטומטית שאלות חנוכה לפי מספר הסביבונים. אפשר גם להוסיף שאלה בעצמך.</div>';
   }
   const findQ = el => { const c = el.closest(".qc"); return c && qs.find(q => q.id === c.dataset.qid); };
-  $("qEdit").addEventListener("focusin", e => { if (e.target.classList.contains("ai")) lastIcon = e.target; });
+  const rerenderCard = q => { saveQs(); renderQs(); };
   $("qEdit").addEventListener("change", e => {
     const t = e.target, q = findQ(t); if (!q || !fb) return;
-    if (t.dataset.correct) { const [c] = q.a.splice(+t.dataset.correct, 1); q.a.unshift(c); saveQs(); renderQs(); return; }
+    if (t.dataset.correct) { const [c] = q.a.splice(+t.dataset.correct, 1); q.a.unshift(c); return rerenderCard(q); }
+    if ("showtext" in t.dataset) { q.showText = t.checked; return rerenderCard(q); }
     if (t.dataset.f === "q") {
       if (q.q !== t.value.trim() && game.audio && game.audio[q.id]) fb.db.ref("game/audio/" + q.id).remove();
       q.q = t.value.trim();
@@ -397,18 +589,15 @@ th.num{text-align:center}
   });
   $("qEdit").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || !fb) return;
-    const q = findQ(b);
-    if (b.dataset.voice && q) { q.voice = b.dataset.voice; saveQs(); renderQs(); }
-    if (b.dataset.tts && q) { stopClip(); speakHe(q.q || "אין עדיין שאלה"); }
+    const q = findQ(b); if (!q) return;
+    if (b.dataset.voice) { q.voice = b.dataset.voice; rerenderCard(q); }
+    if (b.dataset.tts) { stopClip(); speakHe(q.q || "אין עדיין שאלה"); }
+    if (b.dataset.pick) openPicker(q, +b.dataset.pick);
     if (b.dataset.qdel) confirmDo("למחוק את השאלה?", () => {
-      qs = qs.filter(x => x.id !== b.dataset.qdel);
-      fb.db.ref("game/audio/" + b.dataset.qdel).remove();
+      qs = qs.filter(x => x.id !== q.id);
+      fb.db.ref("game/audio/" + q.id).remove();
       saveQs(); renderQs();
     });
-  });
-  $("palette").addEventListener("click", e => {
-    const b = e.target.closest("[data-pal]"); if (!b || !lastIcon || !document.body.contains(lastIcon)) return;
-    lastIcon.value = b.dataset.pal; lastIcon.dispatchEvent(new Event("change", {bubbles: true})); lastIcon.focus();
   });
   const addQ = () => {
     if (!fb) return;
@@ -418,8 +607,6 @@ th.num{text-align:center}
     const inp = $("qEdit").querySelector(`[data-qid="${id}"] .qq`); if (inp) { inp.scrollIntoView({block: "center"}); inp.focus(); }
   };
   $("qAdd").onclick = $("qAdd2").onclick = addQ;
-  // משלים שאלות חנוכה לגילאי 4–8 מהמאגר, עד שיש שאלה לכל סביבון. לא מוחק שאלות קיימות.
-  const sevivonTotal = () => getSetup(game).rooms.filter(r => !r.fake).reduce((n, r) => n + (r.count || 0), 0);
   function fillQuestions(target) {
     if (!fb || qs.length >= target) return 0;
     const have = new Set(qs.map(q => q.id));
@@ -430,8 +617,37 @@ th.num{text-align:center}
   }
   $("qSample").onclick = () => {
     const n = sevivonTotal();
-    if (!n) { $("qCount").textContent = "(קודם מוסיפים חדרים עם סביבונים)"; return; }
-    if (!fillQuestions(n)) $("qCount").textContent = `(כבר יש ${qs.length} שאלות, מספיק ל-${n} סביבונים)`;
+    if (!n) { $("qCount").textContent = "קודם מוסיפים חדרים עם סביבונים"; return; }
+    if (!fillQuestions(n)) $("qCount").textContent = `כבר יש ${qs.length} שאלות, מספיק ל-${n} סביבונים`;
+  };
+  document.querySelectorAll(".seg [data-style]").forEach(b => b.onclick = () => fb && fb.db.ref("game/settings/iconStyle").set(b.dataset.style));
+
+  // ---------- בוחר אייקונים ----------
+  const CATS = [
+    ["חנוכה", "SEVIVON 🕎 🕯️ 🔥 🍩 🥞 🫒 🫙 🪙 🎁 ⭐ ✡️ 🛡️ 👑 🏛️ 🐘 ⚔️"],
+    ["אוכל", "🍓 🥔 🍫 🧀 🍉 🍦 🍕 🍎 🍌 🍇 🍋 🥥 🥛 🧅 🌶️ 🥒 🍬 🧂 🥗 🍣"],
+    ["טבע ומזג אוויר", "❄️ ☀️ 🌙 🌈 🌸 🍂 🌧️ 💧 🧊 🌱 🌳 ⛄"],
+    ["חיות", "🦁 🐼 🦊 🐸 🐵 🦄 🐰 🐯 🐶 🐱 🐨 🐧 🦒 🐟 🐦"],
+    ["חפצים ומקומות", "🪟 🛁 🚗 🏫 🛝 🛏️ 🧸 🪁 ⚽ 🎈 🎶 🧥 🩳 👙 🧦 🥚 📺 🔦 💡 🧹 🧽"],
+    ["אנשים ופעולות", "👀 🖐️ 😋 🙏 🛌 🏃 💤 🌀 🦶 👨‍🍳 🤡 🎭 👨‍👩‍👧"],
+    ["מספרים וצבעים", "0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🟡 🟠 🔴 🟢 🔵 🟣 ⚪ ⚫"],
+  ];
+  let pickFor = null;
+  function paintPicker() {
+    $("pCats").innerHTML = CATS.map(([name, list]) => `<div class="pcat">${name}</div><div class="pgrid">${list.split(" ").map(x => `<button data-icon="${E(x)}" aria-label="${E(x)}">${iconHTML(x).replace("<img ", '<img loading="lazy" ')}</button>`).join("")}</div>`).join("");
+  }
+  function openPicker(q, j) { pickFor = {id: q.id, j}; $("pMsg").hidden = true; if (!$("pCats").innerHTML || $("pCats").dataset.style !== ICON_STYLE) { paintPicker(); $("pCats").dataset.style = ICON_STYLE; } $("picker").hidden = false; }
+  function setIcon(icon) {
+    const q = pickFor && qs.find(x => x.id === pickFor.id); if (!q) return;
+    q.a[pickFor.j].i = icon; $("picker").hidden = true; pickFor = null; rerenderCard(q);
+  }
+  $("pCats").addEventListener("click", e => { const b = e.target.closest("[data-icon]"); if (b) setIcon(b.dataset.icon); });
+  $("pNone").onclick = () => setIcon("");
+  $("pClose").onclick = () => { $("picker").hidden = true; pickFor = null; };
+  $("pUpload").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { setIcon(await imageToIcon(f)); }
+    catch (err) { $("pMsg").hidden = false; $("pMsg").textContent = "לא הצלחנו לקרוא את התמונה. נסו קובץ PNG או JPG."; }
   };
 
   // ---------- הקלטות ----------
@@ -478,9 +694,9 @@ th.num{text-align:center}
   });
 
   // ---------- כפתורי משחק ----------
-  $("start").onclick = () => confirmDo("להתחיל את המשחק לכל השחקנים?", async () => {
+  $("start").onclick = () => confirmDo(`להתחיל משחק של ${getSettings(game).minutes} דקות לכל השחקנים?`, async () => {
     await fb.db.ref("sevivons").remove();
-    await fb.db.ref("game").update({state: "running", endsAt: fb.now() + G.MINUTES * 60000});
+    await fb.db.ref("game").update({state: "running", endsAt: fb.now() + getSettings(game).minutes * 60000});
   });
   $("stop").onclick = () => confirmDo("לסיים את המשחק עכשיו?", () => fb.db.ref("game/endsAt").set(fb.now()));
   $("newGame").onclick = () => confirmDo("סיבוב חדש? הניקוד מתאפס, השחקנים, החדרים והשאלות נשארים.", async () => {
@@ -488,7 +704,7 @@ th.num{text-align:center}
     Object.keys(players).forEach(id => { upd[`players/${id}/found`] = 0; upd[`players/${id}/correct`] = 0; upd[`players/${id}/asked`] = null; });
     await fb.db.ref().update(upd);
   });
-  $("fullReset").onclick = () => confirmDo("איפוס מלא? נמחקים הכל: חדרים, שאלות, הקלטות, שחקנים וניקוד. אי אפשר לבטל.", () =>
+  $("fullReset").onclick = () => confirmDo("איפוס מלא? נמחקים הכל: חדרים, שאלות, הקלטות, הגדרות, שחקנים וניקוד. אי אפשר לבטל.", () =>
     fb.db.ref().update({game: null, players: null, sevivons: null}));
 
   // ---------- מסך סיום ----------
@@ -499,9 +715,9 @@ th.num{text-align:center}
     const best = Math.max(...ok.map(score));
     const win = ok.filter(p => score(p) === best);
     $("winTitle").textContent = win.length > 1 ? "🏆 המנצחים!" : "🏆 המנצח!";
-    $("winners").innerHTML = win.map(p => `<div class="win"><span class="f">${E(p.avatar)}</span>
+    $("winners").innerHTML = win.map(p => `<div class="win"><span class="f">${iconHTML(p.avatar)}</span>
       <span class="n">${E(p.name)}</span><span class="s">✅ ${p.correct || 0} תשובות נכונות · 🔍 ${p.found || 0} סביבונים</span></div>`).join("");
-    $("everyone").innerHTML = ok.map(p => `<span>${E(p.avatar)} ${E(p.name)}</span>`).join("");
+    $("everyone").innerHTML = ok.map(p => `<span>${E(p.name)}</span>`).join("");
     $("finale").hidden = false;
     return true;
   }
@@ -510,11 +726,16 @@ th.num{text-align:center}
   // ---------- התחברות ----------
   connectFirebase().then(f => {
     fb = f;
-    fb.db.ref("game").on("value", s => { game = s.val() || {}; renderTop(); renderRooms(); renderPhrases(); loadQs(); });
+    fb.db.ref("game").on("value", s => {
+      game = s.val() || {};
+      const style = getSettings(game).iconStyle;
+      if (style !== ICON_STYLE) { window.ICON_STYLE = style; renderPlayers(); }
+      renderTop(); renderStats(); renderRooms(); renderPhrases(); loadQs();
+    });
     fb.db.ref("players").on("value", s => { players = s.val() || {}; renderPlayers(); renderRooms(); });
-    fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; renderRooms(); });
+    fb.db.ref("sevivons").on("value", s => { claims = s.val() || {}; renderRooms(); renderStats(); });
   }).catch(e => {
-    $("status").textContent = e.message === "no-config" ? "⚠️ חסרות הגדרות Firebase" : "⚠️ בעיה בחיבור";
+    $("status").textContent = $("sideStatus").textContent = e.message === "no-config" ? "⚠️ חסרות הגדרות Firebase" : "⚠️ בעיה בחיבור";
   });
 }
 </script>
