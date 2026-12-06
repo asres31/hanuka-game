@@ -458,7 +458,7 @@ td.num{font-weight:800;font-size:20px}
     $("status").textContent = $("sideStatus").textContent = st;
     const prob = game.state === "running" ? "" : startProblem();
     $("start").disabled = game.state === "running" || !!prob;
-    $("startHint").textContent = prob;
+    $("startHint").textContent = game.state === "running" && !r ? "כדי לשחק שוב: לוחצים על 🔄 סיבוב חדש." : prob;
     $("stop").disabled = !r;
     // גיבוי: אם כל הסביבונים נמצאו והשחקן האחרון לא סגר את המשחק, סוגרים אחרי זמן שאלה
     if (r) {
