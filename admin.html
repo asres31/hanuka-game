@@ -321,6 +321,18 @@ td.num{font-weight:800;font-size:20px}
           <div class="trow"><span class="lab">משך המשחק</span><div class="stepper"><button data-set="minutes" data-d="-1" aria-label="פחות">−</button><b id="setMin">16 דק׳</b><button data-set="minutes" data-d="1" aria-label="יותר">+</button></div></div>
           <div class="trow"><span class="lab">זמן לענות על שאלה</span><div class="stepper"><button data-set="qSeconds" data-d="-10" aria-label="פחות">−</button><b id="setSec">90 שנ׳</b><button data-set="qSeconds" data-d="10" aria-label="יותר">+</button></div></div>
           <p class="empty" id="setNote" style="font-size:13px;margin-top:6px"></p>
+          <h2 style="margin-top:18px">🔊 צלילים במשחק <span class="sub">לחיצה משמיעה</span></h2>
+          <div class="tools">
+            <button class="btn" data-sfx="hot">🔥 חדר חם</button>
+            <button class="btn" data-sfx="cold">❄️ חדר קר / פקטיבי</button>
+            <button class="btn" data-sfx="found">🌀 מצאו סביבון</button>
+            <button class="btn" data-sfx="open">❓ שאלה נפתחת</button>
+            <button class="btn" data-sfx="tick">⏱️ תקתוק</button>
+            <button class="btn" data-sfx="tick" data-urgent="1">⏱️ 10 שניות אחרונות</button>
+            <button class="btn" data-sfx="correct">✅ תשובה נכונה</button>
+            <button class="btn" data-sfx="wrong">✖️ טעות</button>
+            <button class="btn" data-sfx="end">🏁 סוף המשחק</button>
+          </div>
         </div>
       </div>
     </section>
@@ -423,6 +435,7 @@ td.num{font-weight:800;font-size:20px}
   const rid = p => p + Math.random().toString(36).slice(2, 8);
   $("brandLogo").innerHTML = G.SEVIVON_SVG;
   document.addEventListener("pointerdown", () => SFX.unlock(), {passive: true});
+  document.addEventListener("click", e => { const b = e.target.closest("[data-sfx]"); if (b) { SFX.unlock(); SFX.play(b.dataset.sfx, !!b.dataset.urgent); } });
 
   // ---------- ניווט ----------
   const VIEWS = ["main", "rooms", "questions"];
