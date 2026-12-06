@@ -157,7 +157,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <section class="screen purple" id="end" hidden>
   <div class="deco"></div>
-  <h1>המשחק<br>נגמר!</h1>
+  <span class="tag" id="endWhy" hidden>🌀 כל הסביבונים נמצאו!</span>
+  <h1 id="endTitle">המשחק<br>נגמר!</h1>
   <div class="panel" style="padding:14px"><p id="endMine" style="font-weight:800"></p></div>
   <div id="board"></div>
 </section>
@@ -166,8 +167,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="firebase-config.js?v=10"></script>
-<script src="shared.js?v=10"></script>
+<script src="firebase-config.js?v=11"></script>
+<script src="shared.js?v=11"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
@@ -320,7 +321,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     return {q, opts};
   }
   function openTrivia() {
-    if (!getQuestions(game).length) { busy = false; return say("🎉 מצאת סביבון!", "ממשיכים לחפש את הבא", "hot"); }
+    if (!getQuestions(game).length) { busy = false; checkAllFound(); return say("🎉 מצאת סביבון!", "ממשיכים לחפש את הבא", "hot"); }
     const {q, opts} = pickQuestion();
     fb.db.ref(`players/${fb.uid}/asked/${q.id}`).set(true);
     const total = getSettings(game).qSeconds * 1000;
@@ -385,12 +386,20 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     trivia = null; busy = false; $("trivia").hidden = true;
     stopClip();
     showRoom();
+    checkAllFound();
+  }
+  // כשכל הסביבונים נמצאו, המשחק נגמר לכולם
+  function checkAllFound() {
+    const cards = Object.keys(setup().cards);
+    if (fb && game.state === "running" && game.endsAt > fb.now() && cards.length && cards.every(c => claims[c]))
+      fb.db.ref("game").update({endsAt: fb.now(), endReason: "allFound"});
   }
   $("qNext").onclick = closeTrivia;
 
   // ---------- סוף המשחק ----------
   function renderEnd() {
     if (!me) return;
+    $("endWhy").hidden = game.endReason !== "allFound";
     $("endMine").textContent = `${me.name}: מצאת ${me.found || 0} סביבונים וענית נכון על ${me.correct || 0} שאלות!`;
     const list = Object.entries(players).filter(([, p]) => p.status === "approved")
       .sort(([, a], [, b]) => (b.correct || 0) - (a.correct || 0) || (b.found || 0) - (a.found || 0));
