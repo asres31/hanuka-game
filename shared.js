@@ -147,19 +147,88 @@ window.connectFirebase = async function () {
   return {db, uid: cred.user.uid, now: () => Date.now() + offset};
 };
 
+// ---------- הקראה (מתוקן לאנדרואיד) ----------
+// באנדרואיד רשימת הקולות נטענת מאוחר, ועברית לפעמים רשומה כ-"iw". וגם: speak מיד אחרי cancel לפעמים נבלע.
+window.HE_VOICE = null;
+window.TTS_READY = false;
+(function loadVoices() {
+  const synth = window.speechSynthesis; if (!synth) return;
+  const pick = () => {
+    const vs = synth.getVoices(); if (!vs.length) return;
+    TTS_READY = true;
+    const he = vs.filter(v => /^(he|iw)([-_]|$)/i.test(v.lang || ""));
+    HE_VOICE = he.find(v => v.localService) || he[0] || null;
+  };
+  pick();
+  try { synth.addEventListener("voiceschanged", pick); } catch (e) { synth.onvoiceschanged = pick; }
+})();
+window.hasHebrewVoice = () => !window.speechSynthesis ? false : (TTS_READY ? !!HE_VOICE : true);
 window.speakHe = function (text) {
   try {
     const synth = window.speechSynthesis;
     if (!synth) return;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "he-IL";
-    const v = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("he"));
-    if (v) u.voice = v;
-    u.rate = 0.72;
-    synth.speak(u);
+    const go = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = HE_VOICE ? HE_VOICE.lang.replace("_", "-") : "he-IL";
+      if (HE_VOICE) u.voice = HE_VOICE;
+      u.rate = 0.75;
+      synth.speak(u);
+      try { synth.resume(); } catch (e) {}
+    };
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(go, 120); } else go();
   } catch (e) {}
 };
+window.isSpeaking = () => { try { return speechSynthesis.speaking || (window.AUDIO_EL && !AUDIO_EL.paused); } catch (e) { return false; } };
+
+// ---------- צלילים קטנים (נוצרים בקוד, בלי קבצים) ----------
+window.SFX = (function () {
+  let ctx = null, muted = false;
+  try { muted = localStorage.getItem("sfxMuted") === "1"; } catch (e) {}
+  const ac = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); } return ctx; };
+  function tone(f, t, d, {type = "sine", g = .18, to = null, att = .008} = {}) {
+    const c = ac(); if (!c) return;
+    const o = c.createOscillator(), v = c.createGain(), t0 = c.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + d);
+    v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(g, t0 + att);
+    v.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(v).connect(c.destination); o.start(t0); o.stop(t0 + d + .02);
+  }
+  function noise(t, d, g = .12, hp = 3000) {
+    const c = ac(); if (!c) return;
+    const b = c.createBuffer(1, Math.max(1, c.sampleRate * d), c.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(), t0 = c.currentTime + t;
+    f.type = "highpass"; f.frequency.value = hp; v.gain.value = g;
+    s.buffer = b; s.connect(f).connect(v).connect(c.destination); s.start(t0);
+  }
+  const N = {C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568};
+  const S = {
+    // תשובה נכונה: ארפג׳ו עולה ושמח
+    correct() { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * .08, .28, {type: "triangle", g: .2})); tone(N.E6, .34, .45, {g: .12}); },
+    // חדר עם סביבון: שני צלילים חמים עולים
+    hot() { tone(392, 0, .16, {type: "square", g: .07}); tone(587, .12, .22, {type: "square", g: .08}); },
+    // חדר בלי סביבון / חדר פקטיבי: צליל קריר יורד
+    cold() { tone(700, 0, .32, {g: .14, to: 300}); tone(980, .05, .25, {g: .05, to: 500}); },
+    // מצאנו סביבון: ניצוצות קסם
+    found() { [N.G5, N.C6, N.E6, N.G6, N.C6 * 2].forEach((f, i) => tone(f, i * .055, .35, {g: .12})); noise(0, .5, .05, 6000); },
+    // השאלה נפתחת: פופ קטן
+    open() { tone(260, 0, .12, {g: .22, to: 720}); tone(N.A5, .1, .18, {type: "triangle", g: .12}); },
+    // תקתוק שעון (חזק יותר בעשר השניות האחרונות)
+    tick(urgent) { noise(0, .03, urgent ? .22 : .07, urgent ? 2500 : 4000); if (urgent) tone(1200, 0, .05, {type: "square", g: .05}); },
+    // טעות (עדין)
+    wrong() { tone(220, 0, .22, {type: "triangle", g: .14, to: 160}); },
+    // סוף המשחק: פנפרה קטנה
+    end() { const m = [[N.G5, 0, .14], [N.G5, .15, .14], [N.G5, .3, .14], [N.C6, .45, .5], [N.A5, .98, .14], [N.C6, 1.13, .7]];
+      m.forEach(([f, t, d]) => { tone(f, t, d, {type: "triangle", g: .18}); tone(f / 2, t, d, {g: .08}); }); },
+  };
+  return {
+    unlock() { const c = ac(); if (c && c.state === "suspended") c.resume(); },
+    play(name, arg) { if (muted) return; try { const c = ac(); if (!c) return; if (c.state === "suspended") c.resume(); S[name] && S[name](arg); } catch (e) {} },
+    get muted() { return muted; },
+    toggle() { muted = !muted; try { localStorage.setItem("sfxMuted", muted ? "1" : "0"); } catch (e) {} return muted; },
+  };
+})();
 
 window.fmtTime = function (ms) {
   const t = Math.max(0, Math.ceil(ms / 1000));

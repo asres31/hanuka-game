@@ -413,8 +413,8 @@ td.num{font-weight:800;font-size:20px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="firebase-config.js?v=11"></script>
-<script src="shared.js?v=11"></script>
+<script src="firebase-config.js?v=12"></script>
+<script src="shared.js?v=12"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
@@ -422,6 +422,7 @@ td.num{font-weight:800;font-size:20px}
   let recorder = null, recId = null, recTimer = null, finaleShownFor = null, openQ = null;
   const rid = p => p + Math.random().toString(36).slice(2, 8);
   $("brandLogo").innerHTML = G.SEVIVON_SVG;
+  document.addEventListener("pointerdown", () => SFX.unlock(), {passive: true});
 
   // ---------- ניווט ----------
   const VIEWS = ["main", "rooms", "questions"];
@@ -738,7 +739,7 @@ td.num{font-weight:800;font-size:20px}
   let ICONS = null, pickFor = null, pTab = -1;
   async function loadIcons() {
     if (ICONS) return ICONS;
-    const r = await fetch("icons.json?v=11"); ICONS = await r.json();
+    const r = await fetch("icons.json?v=12"); ICONS = await r.json();
     ICONS.icons.forEach(x => { x.push((x[2] + " " + x[3]).toLowerCase()); });
     return ICONS;
   }
@@ -855,6 +856,7 @@ td.num{font-weight:800;font-size:20px}
       <span class="n">${E(p.name)}</span><span class="s">✅ ${p.correct || 0} תשובות נכונות · 🔍 ${p.found || 0} סביבונים</span></div>`).join("");
     $("everyone").innerHTML = ok.map(p => `<span>${E(p.name)}</span>`).join("");
     $("finale").hidden = false;
+    SFX.play("end");
     return true;
   }
   $("closeFinale").onclick = () => { $("finale").hidden = true; };

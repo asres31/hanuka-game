@@ -62,6 +62,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mini{width:22px;height:25px;display:inline-block}
 #bubble{position:absolute;left:14px;right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));background:var(--white);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:14px 18px;text-align:center;font-size:24px;font-weight:900;line-height:1.2}
 #bubble small{display:block;font-weight:400;font-size:17px;margin-top:6px}
+#mute{position:absolute;top:calc(84px + env(safe-area-inset-top,0px));left:12px;width:44px;height:44px;border-radius:50%;background:var(--white);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center}
+#ttsNote{font-size:14px;font-weight:600;background:#fff3c4;border:2px solid var(--ink);border-radius:14px;padding:8px 10px;line-height:1.35}
 #camBtnWrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;background:var(--blue);padding:20px;text-align:center}
 
 /* כרטיסיית טריוויה */
@@ -128,6 +130,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <video id="cam" playsinline muted></video>
   <div id="glow"></div>
   <div id="bubble"></div>
+  <button id="mute" aria-label="צלילים">🔊</button>
   <div id="camBtnWrap" hidden>
     <div class="logo" id="logo3"></div>
     <h1 style="font-size:44px">מתחילים!</h1>
@@ -149,6 +152,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <button id="play" aria-label="השמעת השאלה"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#201c1d"/></svg></button>
     <button id="replay" hidden>🔁 לשמוע שוב</button>
     <div id="qtext" hidden></div>
+    <p id="ttsNote" hidden>בטלפון הזה אין קול עברי להקראה. כדי להוסיף: הגדרות › מערכת › שפות › המרת טקסט לדיבור › להתקין עברית. בינתיים מבוגר יכול להקריא את השאלה.</p>
     <div id="answers" hidden></div>
     <div id="feedback"></div>
     <button class="big" id="qNext" hidden>ממשיכים לחפש</button>
@@ -167,8 +171,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="firebase-config.js?v=11"></script>
-<script src="shared.js?v=11"></script>
+<script src="firebase-config.js?v=12"></script>
+<script src="shared.js?v=12"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
@@ -199,6 +203,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   };
   $("nameIn").oninput = checkJoin;
   $("joinBtn").onclick = async () => {
+    SFX.unlock();
     $("joinBtn").disabled = true;
     await fb.db.ref("players/" + fb.uid).set({
       name: $("nameIn").value.trim(), avatar, status: "pending",
@@ -207,7 +212,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   };
 
   // ---------- ניתוב בין המסכים ----------
-  let lastFace = "";
+  let lastFace = "", endSoundFor = null;
   function route() {
     if (!fb) return;
     if (!me || me.status === "rejected") {
@@ -228,7 +233,10 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       $("waitText").textContent = "מחכים שהמנהלת תתחיל את המשחק...";
       return;
     }
-    if (left <= 0) { closeTrivia(); stopCam(); renderEnd(); show("end"); return; }
+    if (left <= 0) {
+      if (endSoundFor !== game.endsAt) { endSoundFor = game.endsAt; if ($("end").hidden) SFX.play("end"); }
+      closeTrivia(); stopCam(); renderEnd(); show("end"); return;
+    }
     show("game");
     $("camBtnWrap").hidden = !!stream;
     $("meName").textContent = me.name;
@@ -236,7 +244,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     $("clock").textContent = fmtTime(left);
     $("clock").classList.toggle("low", left < 60000);
   }
-  setInterval(() => { route(); tickTrivia(); }, 500);
+  setInterval(route, 500);
+  setInterval(tickTrivia, 200);
 
   // ---------- מצלמה וסריקה ----------
   const video = $("cam"), glow = $("glow"), bubble = $("bubble");
@@ -244,6 +253,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   const ctx = canvas.getContext("2d", {willReadFrequently: true});
 
   $("camBtn").onclick = async () => {
+    SFX.unlock();
     try {
       stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
       video.srcObject = stream; await video.play();
@@ -255,6 +265,16 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       $("camBtnWrap").hidden = false;
     }
   };
+  const paintMute = () => $("mute").textContent = SFX.muted ? "🔇" : "🔊";
+  paintMute();
+  $("mute").onclick = () => { SFX.toggle(); SFX.unlock(); paintMute(); };
+  // צליל לחדר: רק כשהשלט חדש או שלא נראה כמה שניות (הסריקה רצה הרבה פעמים בשנייה)
+  let lastSoundKey = "", lastSeenAt = 0;
+  function cue(key, sound) {
+    const now = Date.now();
+    if (key !== lastSoundKey || now - lastSeenAt > 3000) SFX.play(sound);
+    lastSoundKey = key; lastSeenAt = now;
+  }
   function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 
   function say(main, sub, mood) {
@@ -276,9 +296,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   async function handleCode(text, size) {
     const [tag, kind, id] = text.split(":");
     if (tag !== "HANUKA") return;
-    if (kind === "ROOM" && setup().roomById[id]) { currentRoom = id; showRoom(); }
+    if (kind === "ROOM" && setup().roomById[id]) {
+      currentRoom = id; showRoom();
+      const room = setup().roomById[id];
+      cue("room:" + id, !room.fake && freeIn(id) > 0 ? "hot" : "cold");
+    }
     if (kind === "SEVIVON" && setup().cards[id]) {
       const c = claims[id];
+      if (c) cue("sev:" + id, "cold");
       if (c && c.by === fb.uid) return say("את הסביבון הזה כבר מצאת 😊", "חפשו סביבון אחר", "cold");
       if (c) return say("אוי! מישהו אחר כבר מצא את הסביבון הזה", "מהר, חפשו סביבון אחר", "cold");
       if (size < 0.22) return say("🔥🔥 רותח! הנה הוא!", "תתקרבו עוד קצת אל הסביבון", "hot");
@@ -287,7 +312,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       if (res.committed) {
         await fb.db.ref(`players/${fb.uid}/found`).transaction(n => (n || 0) + 1);
         if (navigator.vibrate) navigator.vibrate([100, 60, 200]);
-        openTrivia();
+        SFX.play("found");
+        setTimeout(openTrivia, 550);
       } else {
         busy = false;
         say("אוי! מישהו אחר הקדים אותך", "חפשו סביבון אחר", "cold");
@@ -335,11 +361,16 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     $("feedback").textContent = "לחצו על הכפתור כדי לשמוע את השאלה";
     $("qNext").hidden = true;
     $("trivia").hidden = false;
+    $("ttsNote").hidden = true;
+    lastTick = 0;
+    SFX.play("open");
     tickTrivia();
   }
   $("play").onclick = $("replay").onclick = () => {
     if (!trivia) return;
-    if (trivia.q.voice === "rec") playClip(trivia.q.id, trivia.q.q); else { stopClip(); speakHe(trivia.q.q); }
+    const usesRec = trivia.q.voice === "rec" && RECORDINGS[trivia.q.id];
+    if (usesRec) playClip(trivia.q.id, trivia.q.q); else { stopClip(); speakHe(trivia.q.q); }
+    $("ttsNote").hidden = usesRec || hasHebrewVoice();
     $("answers").hidden = false; $("qtext").hidden = false;
     $("play").hidden = true; $("replay").hidden = false;
     if (!trivia.done) $("feedback").textContent = "";
@@ -350,11 +381,13 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     const o = trivia.opts[b.dataset.i];
     if (o.right) {
       b.classList.add("right"); trivia.done = true;
+      SFX.play("correct");
       $("feedback").textContent = "⭐ כל הכבוד! קיבלת נקודה!"; playClip("good", "כל הכבוד! קיבלת נקודה!");
       fb.db.ref(`players/${fb.uid}/correct`).transaction(n => (n || 0) + 1);
       setTimeout(closeTrivia, 2200);
     } else {
       b.classList.add("wrong"); trivia.tries++;
+      SFX.play("wrong");
       if (trivia.tries < 2) { $("feedback").textContent = "לא נורא, נסו שוב!"; playClip("retry", "לא נורא, נסו שוב!"); }
       else revealAnswer("reveal", "לא נורא!");
     }
@@ -371,10 +404,13 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     if (RECORDINGS[clip]) playClip(clip, ""); else speakHe(ans ? `${prefix} התשובה הנכונה היא ${ans}` : `${prefix} הנה התשובה הנכונה`);
     $("qNext").hidden = false;
   }
+  let lastTick = 0;
   function tickTrivia() {
     if (!trivia) return;
     const left = trivia.deadline - Date.now();
     if (!trivia.done) {
+      const sec = Math.ceil(left / 1000);
+      if (sec !== lastTick && sec > 0) { lastTick = sec; if (!isSpeaking()) SFX.play("tick", sec <= 10); }
       $("qClock").textContent = Math.max(0, Math.ceil(left / 1000));
       $("ringArc").setAttribute("stroke-dashoffset", 182.2 * (1 - Math.max(0, left) / trivia.total));
       $("ringArc").setAttribute("stroke", left < 15000 ? "#ff0004" : "#00cb83");
