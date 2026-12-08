@@ -425,8 +425,8 @@ td.num{font-weight:800;font-size:20px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="firebase-config.js?v=12"></script>
-<script src="shared.js?v=12"></script>
+<script src="firebase-config.js?v=13"></script>
+<script src="shared.js?v=13"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
@@ -752,7 +752,7 @@ td.num{font-weight:800;font-size:20px}
   let ICONS = null, pickFor = null, pTab = -1;
   async function loadIcons() {
     if (ICONS) return ICONS;
-    const r = await fetch("icons.json?v=12"); ICONS = await r.json();
+    const r = await fetch("icons.json?v=13"); ICONS = await r.json();
     ICONS.icons.forEach(x => { x.push((x[2] + " " + x[3]).toLowerCase()); });
     return ICONS;
   }

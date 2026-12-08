@@ -171,8 +171,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="firebase-config.js?v=12"></script>
-<script src="shared.js?v=12"></script>
+<script src="firebase-config.js?v=13"></script>
+<script src="shared.js?v=13"></script>
 <script>
 {
   const G = window.GAME, $ = id => document.getElementById(id), E = escapeHtml;
@@ -252,11 +252,41 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", {willReadFrequently: true});
 
+  async function openCam() {
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
+    video.srcObject = stream; await video.play();
+    lastFrameT = -1; lastFrameAt = Date.now();
+  }
+  // סופרים פריימים חדשים (requestVideoFrameCallback אם יש, אחרת לפי currentTime)
+  if (video.requestVideoFrameCallback) {
+    const onFrame = () => { lastFrameAt = Date.now(); video.requestVideoFrameCallback(onFrame); };
+    video.requestVideoFrameCallback(onFrame);
+  }
+  // באייפון, השמעת קול (הקלטה / הקראה) יכולה לעצור את הווידאו או להשתיק את המצלמה.
+  // הפונקציה מחזירה את המצלמה לחיים: קודם play(), ואם המצלמה עצמה נתקעה, פותחים אותה מחדש.
+  let lastFrameT = -1, lastFrameAt = 0, reviving = false;
+  async function reviveCam(force) {
+    if (!stream || reviving || $("game").hidden) return;
+    const track = stream.getVideoTracks()[0];
+    const dead = !track || track.readyState === "ended" || track.muted;
+    const frozen = Date.now() - lastFrameAt > 2000;
+    if (!force && !dead && !frozen && !video.paused) return;
+    reviving = true;
+    try {
+      if (!dead && !frozen) { await video.play(); }
+      else { stopCam(); await openCam(); }
+    } catch (e) {
+      try { stopCam(); await openCam(); } catch (e2) { stream = null; route(); }
+    }
+    lastFrameAt = Date.now();
+    reviving = false;
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) reviveCam(true); });
+
   $("camBtn").onclick = async () => {
     SFX.unlock();
     try {
-      stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
-      video.srcObject = stream; await video.play();
+      await openCam();
       speakHe(""); // פותח את ההקראה באייפון
       showRoom(); route();
     } catch (e) {
@@ -308,7 +338,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       if (c) return say("אוי! מישהו אחר כבר מצא את הסביבון הזה", "מהר, חפשו סביבון אחר", "cold");
       if (size < 0.22) return say("🔥🔥 רותח! הנה הוא!", "תתקרבו עוד קצת אל הסביבון", "hot");
       busy = true;
-      const res = await fb.db.ref("sevivons/" + id).transaction(cur => cur ? undefined : {by: fb.uid, at: Date.now()});
+      let res;
+      try { res = await fb.db.ref("sevivons/" + id).transaction(cur => cur ? undefined : {by: fb.uid, at: Date.now()}); }
+      catch (e) { busy = false; return say("אופס, בעיה בחיבור", "נסו לכוון שוב אל הסביבון", "cold"); }
       if (res.committed) {
         await fb.db.ref(`players/${fb.uid}/found`).transaction(n => (n || 0) + 1);
         if (navigator.vibrate) navigator.vibrate([100, 60, 200]);
@@ -322,6 +354,11 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   }
 
   function scan() {
+    // שומר-מצלמה: אם הפריים לא מתקדם, מחיים את המצלמה
+    if (stream && !$("game").hidden && $("trivia").hidden) {
+      if (!video.requestVideoFrameCallback && video.currentTime !== lastFrameT) { lastFrameT = video.currentTime; lastFrameAt = Date.now(); }
+      if (video.paused || Date.now() - lastFrameAt > 2000) reviveCam();
+    }
     if (!busy && stream && video.readyState >= 2 && !$("game").hidden) {
       const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
       canvas.width = w; canvas.height = h;
@@ -421,6 +458,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     if (!trivia) return;
     trivia = null; busy = false; $("trivia").hidden = true;
     stopClip();
+    lastFrameAt = Date.now(); reviveCam(true);
     showRoom();
     checkAllFound();
   }
